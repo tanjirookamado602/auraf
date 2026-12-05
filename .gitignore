@@ -52,6 +52,12 @@ local.properties
 # Keep the directory tracked with .gitkeep while ignoring generated runtime outputs
 results/*
 !results/.gitkeep
+!results/m3_model_comparison/
+results/m3_model_comparison/*
+!results/m3_model_comparison/.gitkeep
+!results/m4_token_guard/
+results/m4_token_guard/*
+!results/m4_token_guard/.gitkeep
 *.csv
 *.db
 *.sqlite

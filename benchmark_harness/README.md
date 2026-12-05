@@ -52,7 +52,7 @@ The script installs the app and drives its UI. The test switches to the Benchmar
 
 | File | Content |
 | :--- | :--- |
-| `results/m2_benchmark_results.csv` | Contract CSV: the 15 columns from `docs/SHARED_DATA_CONTRACT.md` §5, one row per run |
+| `results/m2_benchmark_results.csv` | Contract CSV: the 15 columns from `docs/AURAF_MILESTONES_2_3_4.md` §2.2, one row per run |
 | `results/m2_device_state_samples.csv` | Every State Collector reading taken during the runs |
 | `results/m2_run_summary.json` | Device, violations, collector overhead, energy source, config |
 | `results/auraf_telemetry.db` | The SQLite database from the phone |

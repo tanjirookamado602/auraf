@@ -1,6 +1,6 @@
 # AURAF: Adaptive Unified Runtime Architecture for Flutter
 
-[![Milestone](https://img.shields.io/badge/Milestone-M2%20Telemetry%20%26%20Harness-blue)](docs/MILESTONE_2_WORKFLOW.md)
+[![Milestone](https://img.shields.io/badge/Milestone-M2%20Complete%20%7C%20M3--M4%20Ready-blue)](docs/AURAF_MILESTONES_2_3_4.md)
 [![Project](https://img.shields.io/badge/Project-Final%20Year%20Project-success)](#)
 [![Supervisor](https://img.shields.io/badge/Supervisor-Dr.%20Rao%20Wakeel%20Ahmad-orange)](#)
 
@@ -59,7 +59,7 @@ Milestone 2 establishes the empirical baseline, telemetry logging infrastructure
 
 ### Target Deliverables for Demo with Dr. Rao Wakeel Ahmad:
 
-1. **Formal Measurement Protocol (`docs/MEASUREMENT_PROTOCOL_OUTLINE.md`)**:
+1. **Formal Measurement Protocol (`docs/AURAF_MILESTONES_2_3_4.md` §2)**:
    * Rigorous definitions of Time To First Token (TTFT), tokens/sec, battery drain ($mAh$), thermal cool-down thresholds, and Lyapunov virtual queues ($Q_e, Q_q$).
    * A $4 \times 3$ experimental matrix (4 network states $\times$ 3 context sizes: 0.5k, 2k, 8k tokens) evaluated with 5 repetitions per condition.
 2. **State Collector Module & SQLite Logging (`packages/auraf/lib/src/`)**:
@@ -84,14 +84,14 @@ Both members work on isolated branches with decoupled directories and integrate 
 
 ## 4. Documentation Index
 
-Before contributing code, consult the following detailed specifications in the `docs/` directory:
+All project workflows, data contracts, measurement protocols, empirical hardware logs, M3/M4 specifications, and the CS-400 Mid-Term Report outline live in a **single master guide**:
 
-1. **[Milestone 2 Workflow Guide](docs/MILESTONE_2_WORKFLOW.md)**:
-   * Step-by-step laptop setup, branch creation, daily Git workflow, zero-conflict directory ownership, and the final demo presentation checklist.
-2. **[Shared Data Contract](docs/SHARED_DATA_CONTRACT.md)**:
-   * Language-agnostic definitions, Dart field names, data types, SQLite DDL schemas, and CSV column orders governing `DeviceState`, `CandidateAction`, and `BenchmarkRecord`.
-3. **[Measurement Protocol Outline](docs/MEASUREMENT_PROTOCOL_OUTLINE.md)**:
-   * The scientific methodology, metrics mathematical formulations, dataset split traces (50% profiling, 20% validation, 30% test), cool-down rules, and Lyapunov virtual queue updates.
+* **[AURAF Master Milestones Guide (M2, M3 & M4)](docs/AURAF_MILESTONES_2_3_4.md)**
+  * **Section 1**: Equal 50/50 work split (Assad vs. Hammas), exclusive folder ownership, and Git workflow.
+  * **Section 2–3**: M2 Shared Data Contracts (`DeviceState`, `CandidateAction`, `BenchmarkRecord`, SQLite DDL), Lyapunov formulas, and cross-device hardware logs.
+  * **Section 4**: M3 Model, Runtime (`llama.cpp` vs. `LiteRT-LM`) & Cloud API selection protocol, weighted ranking, and `ranked_comparison.csv` schema.
+  * **Section 5**: M4 `token_guard` package API specification, budgeting strategies, pass/fail thresholds, and A/B API evaluation schema.
+  * **Section 6–7**: CS-400 Mid-Term Report outline and Supervisor Demo checklists.
 
 ---
 
@@ -102,21 +102,18 @@ fyp-project/
 ├── README.md                               # Project overview and milestone index
 ├── .gitignore                              # Dart, Flutter, Android, and artifact ignore rules
 ├── docs/
-│   ├── MILESTONE_2_WORKFLOW.md             # Developer workflow, Git rules, and demo checklist
-│   ├── SHARED_DATA_CONTRACT.md             # Schemas for State, Action, SQLite, and CSV
-│   └── MEASUREMENT_PROTOCOL_OUTLINE.md     # Protocol, metrics formulas, and test matrices
+│   └── AURAF_MILESTONES_2_3_4.md           # Single consolidated guide for M2, M3, M4 & Mid-Term
 ├── packages/
-│   ├── auraf/                              # Central orchestration runtime
-│   │   ├── lib/src/models/.gitkeep         # Assad: State, Action, and Queue data models
-│   │   ├── lib/src/collector/.gitkeep      # Hammas: Device telemetry collector
-│   │   └── lib/src/logging/.gitkeep        # Hammas: SQLite telemetry database logger
-│   ├── token_guard/.gitkeep                # Future M3: Context budgeting & token pruning
-│   ├── hybrid_brain/.gitkeep               # Future M3: Cloud vs Edge routing
-│   └── edge_forge/.gitkeep                 # Future M3: On-device SLM execution runtime
-├── benchmark_harness/                      # Hammas: Flutter app running integration benchmarks
-│   └── .gitkeep
-├── scripts/                                # Hammas: Automated one-command runner scripts
-│   └── .gitkeep
-└── results/                                # Output directory for m2_benchmark_results.csv
-    └── .gitkeep
+│   ├── auraf/                              # Central telemetry & Lyapunov optimization runtime (M2)
+│   │   ├── lib/src/models/                 # Assad: State, Action, Record, and Lyapunov models
+│   │   ├── lib/src/collector/              # Hammas: Device telemetry collector
+│   │   └── lib/src/logging/                # Hammas: SQLite telemetry database logger
+│   ├── token_guard/                        # M4: Context budgeting & token pruning package
+│   ├── hybrid_brain/                       # Future M6: Cloud vs Edge routing
+│   └── edge_forge/                         # Future M5: On-device SLM execution runtime
+├── benchmark_harness/                      # Flutter evaluation app, runners (M3) & integration tests
+├── analysis/
+│   └── m3_m4_reports/                      # Hammas: Ranking & empirical report scripts
+├── scripts/                                # Automated one-command runner scripts
+└── results/                                # Outputs (m2_benchmark_results.csv, m3_model_comparison/, m4_token_guard/)
 ```
