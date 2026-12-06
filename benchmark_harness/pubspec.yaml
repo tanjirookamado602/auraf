@@ -13,6 +13,7 @@ dependencies:
   flutter:
     sdk: flutter
   http: ^1.2.0
+  llamadart: ^0.25.1
   path: ^1.8.3
   path_provider: ^2.1.4
 
