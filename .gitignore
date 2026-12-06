@@ -69,3 +69,7 @@ results/m4_token_guard/*
 .env.*
 secrets.json
 service_account.json
+
+# Python bytecode (analysis scripts)
+__pycache__/
+*.pyc

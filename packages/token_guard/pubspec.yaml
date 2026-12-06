@@ -1,0 +1,19 @@
+name: token_guard
+description: >-
+  AURAF context budgeting: estimates prompt tokens and API cost, and trims a
+  chat history to a token budget with sliding-window, head-tail or extractive
+  summary strategies.
+publish_to: none
+version: 0.4.0
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+# Pure Dart (no Flutter dependency) so it runs in apps, CLIs and `dart test`.
+dependencies:
+  meta: ^1.11.0
+
+dev_dependencies:
+  lints: ^5.0.0
+  mocktail: ^1.0.4
+  test: ^1.24.0
