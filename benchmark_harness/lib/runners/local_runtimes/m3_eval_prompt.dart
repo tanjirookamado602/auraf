@@ -72,7 +72,7 @@ class M3EvalPrompt {
   /// otherwise falls back cleanly to M2 `packages/auraf/assets/prompts.json`.
   static Future<List<M3EvalPrompt>> load({
     AssetBundle? bundle,
-    String m3AssetPath = 'assets/prompts/m3_prompts.json',
+    String m3AssetPath = 'assets/prompts/m3_prompt_suite.json',
     String m2FallbackPath = 'packages/auraf/assets/prompts.json',
     int? maxPrompts,
     int maxTargetTokens = 2048,
@@ -82,7 +82,11 @@ class M3EvalPrompt {
     try {
       raw = await b.loadString(m3AssetPath);
     } catch (_) {
-      raw = await b.loadString(m2FallbackPath);
+      try {
+        raw = await b.loadString('assets/prompts/m3_prompts.json');
+      } catch (_) {
+        raw = await b.loadString(m2FallbackPath);
+      }
     }
     final parsed = parseJsonList(raw)
         .where((p) => p.targetTokens <= maxTargetTokens)

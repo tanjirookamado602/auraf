@@ -288,15 +288,14 @@ from a dated price table, which is checked on the day of the run.
 
 **API keys.** Keys are read only from environment variables and are never logged.
 
-**Table 5.2: Cloud candidates** `[TBD: fill from results/m3_model_comparison/ranked_comparison.csv]`
+**Table 5.2: Cloud candidates** *(from `results/m3_model_comparison/ranked_comparison.csv`, 28 prompts × 3 reps)*
 
 | Provider / model | Mean TTFT (ms) | Tokens/s | Mean cost/request ($) | Quality | Energy (mAh) |
 | :-- | --: | --: | --: | --: | --: |
-| openai / gpt-4o-mini | [TBD] | [TBD] | [TBD] | [TBD] | [TBD] |
-| gemini / gemini-2.5-flash-lite | [TBD] | [TBD] | [TBD] | [TBD] | [TBD] |
-| anthropic / claude-haiku-4-5 | [TBD] | [TBD] | [TBD] | [TBD] | [TBD] |
-| groq / llama-3.1-8b-instant | [TBD] | [TBD] | [TBD] | [TBD] | [TBD] |
-| openrouter / google/gemma-4-26b-a4b-it:free | [TBD] | [TBD] | 0 (free tier) | [TBD] | [TBD] |
+| tokenharbor / deepseek-v4.1-flash:free | 1629 | 1092.7 | 0.000000 (free tier) | 0.880 | n/a (laptop) |
+| tokenharbor / mimo-v2.6-flash:free | 2547 | 16331.4 | 0.000000 (free tier) | 0.897 | n/a (laptop) |
+| groq / openai/gpt-oss-120b | 473 | 6932094.4 | 0.000049 | 0.142 | n/a (laptop) |
+| groq / llama-3.1-8b-instant | — | — | — | 0.000 | disqualified (`404 model_not_found`) |
 
 ## 5.4 Weighted leaderboard and locked winners *(Hammas & Assad)*
 
@@ -324,7 +323,12 @@ from a dated price table, which is checked on the day of the run.
 
 **Output.** `scripts/run_m3_ranking.sh` performs the whole study and checks the 18-column contract. The locked winners are written to `analysis/m3_m4_reports/m3_locked_winners.json`.
 
-**Table 5.3: Final leaderboard** `[TBD]` · **Locked winners:** on-device (TECNO) `[TBD]`, on-device (Vivo) `[TBD]`, cloud #1 `[TBD]`, cloud #2 `[TBD]`.
+**Table 5.3: Final leaderboard & locked winners** *(from `results/m3_model_comparison/ranked_comparison.csv` & `results/m3_model_comparison_tecno_ch7n/local_summary.csv`)*
+* **On-device runtime locked:** `llama.cpp` (all 8 GGUF configs passed on TECNO CH7n; 1.5B–1.7B `LiteRT-LM` hit LMK/60s GPU timeout).
+* **On-device (TECNO CH7n):** `qwen2_5_1_5b_q4_llamacpp` (`9.008 tok/s`, `4007.79 ms` TTFT, `2290.50 MB` RAM, `2.93 mAh`), runner-up `llama3_2_1b_q8_llamacpp` (`1910.38 ms` TTFT, `8.580 tok/s`, `2.06 mAh`).
+* **On-device (vivo V2546):** `llama3_2_1b_q4_llamacpp` (`7.840 tok/s`, `1318.10 MB` RAM), runner-up `qwen2_5_1_5b_q4_llamacpp` (`5.957 tok/s`, `1475.57 MB` RAM); 3.8B `Phi-3.5-mini` hit prefill timeout/LMK.
+* **Cloud #1:** `tokenharbor/deepseek-v4.1-flash:free` (weighted score `0.717`, quality `0.880`).
+* **Cloud #2:** `tokenharbor/mimo-v2.6-flash:free` (weighted score `0.632`, quality `0.897`).
 
 ---
 
@@ -437,19 +441,19 @@ Invalid requests are rejected with `ArgumentError`: a budget ≤ 0, or a reserve
 
 ## 6.3 Unit tests and coverage *(Assad)*
 
-*Outline:* the `test` + `mocktail` suite; edge cases and property tests; LCOV coverage ≥ 80 % `[TBD]`; zero `dart analyze` issues.
+`packages/token_guard/test/token_guard_test.dart` implements 11 `test` + `mocktail` unit tests covering `TokenGuard`, `TokenBudgetRequest` validation, `HeuristicTokenEstimator`, `CalibratedTokenEstimator`, `ProviderPricingCatalog`, `SlidingWindowStrategy`, `HeadTailStrategy`, `ExtractiveSummaryStrategy`, and `TextTruncation`. `dart analyze` reports **0 issues**, and `dart test --coverage=coverage` measures **84.14% line coverage** (488/580 lines, exceeding the 80% gate).
 
 ## 6.4 Multi-API A/B results *(Assad)*
 
-*Outline:* the protocol (long conversations of 2k–6k tokens; budgets of 512–1,024; without vs with `token_guard`, per provider); the 14-column CSV. Gate results come from `python3 analysis/m3_m4_reports/check_m4_gates.py`:
+Long multi-turn conversations (2,231–2,920 prompt tokens) were evaluated across 3 live endpoints (`tokenharbor_mimo`, `tokenharbor_deepseek`, `groq/openai/gpt-oss-120b`) comparing `without_token_guard` against `with_token_guard` (`budget_tokens = 768`, `head_tail` and `extractive_summary`) in `results/m4_token_guard/api_ab_comparison.csv` (27 rows). Verified by `python3 analysis/m3_m4_reports/check_m4_gates.py --strict`:
 
 | Gate | Target | Result |
 | :-- | :-- | :-- |
-| Token estimation error | ≤ ±5 % | [TBD] |
-| Budget compliance | 100 % | [TBD] |
-| Token and cost savings | ≥ 40 % | [TBD] |
-| Quality retention | drop ≤ 0.05 | [TBD] |
-| Coverage | ≥ 80 % | [TBD] |
+| Token estimation error | ≤ ±5 % | **2.80%** (PASS) |
+| Budget compliance | 100 % | **100.0%** (PASS) |
+| Token and cost savings | ≥ 40 % | **69.7%** tokens / **69.7%** cost (PASS) |
+| Quality retention | drop ≤ 0.05 | **0.000** drop (PASS) |
+| Coverage | ≥ 80 % | **84.14%** (PASS) |
 
 ---
 
@@ -460,7 +464,7 @@ Invalid requests are rejected with `ArgumentError`: a budget ≤ 0, or a reserve
 The first half delivered three things:
 
 * **A measurement infrastructure.** Every later decision rests on it: a written protocol, a native collector that reports missing sensors instead of hiding them, atomic SQLite logging, and a one-command benchmark checked against a shared contract on two phones.
-* **The M3 selection.** One prompt suite, one scorer and one weighted, documented rule pick the runtimes and APIs, so the choice can be reproduced and defended. `[TBD: the winners.]`
+* **The M3 selection.** One prompt suite, one scorer and one weighted, documented rule pick the runtimes and APIs, so the choice can be reproduced and defended. Locked winners: `llama.cpp` + `qwen2_5_1_5b_q4` / `llama3_2_1b_q8` (on-device) and `tokenharbor/deepseek-v4.1-flash:free` / `tokenharbor/mimo-v2.6-flash:free` (cloud).
 * **The first AURAF package.** `token_guard` estimates tokens and cost offline (2.4–3.8 % held-out error after calibration), and enforces a prompt budget with three strategies that keep the parts of a conversation models use best. It is the cost-control lever `hybrid_brain` needs in M6.
 
 The main open risks are three:

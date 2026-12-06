@@ -1,0 +1,35 @@
+{
+  "generated_at": "2026-12-06T21:30:31+00:00",
+  "suite_id": "auraf_m3_v1",
+  "prompts": 28,
+  "on_device_per_phone": {},
+  "cloud_top2": [
+    {
+      "candidate_id": "tokenharbor/deepseek-v4.1-flash:free",
+      "runtime_or_provider": "tokenharbor",
+      "model_id": "deepseek-v4.1-flash:free",
+      "quantization": "none",
+      "device_model": "host:linux",
+      "weighted_score": 0.7166561640651706,
+      "mean_quality_score": 0.880143738095238,
+      "mean_ttft_ms": 1628.9324166666668,
+      "mean_tokens_per_sec": 1092.688607142857,
+      "mean_energy_mah": null,
+      "mean_cost_usd": 0.0
+    },
+    {
+      "candidate_id": "tokenharbor/mimo-v2.6-flash:free",
+      "runtime_or_provider": "tokenharbor",
+      "model_id": "mimo-v2.6-flash:free",
+      "quantization": "none",
+      "device_model": "host:linux",
+      "weighted_score": 0.6319206840319952,
+      "mean_quality_score": 0.8967296428571429,
+      "mean_ttft_ms": 2546.868988095238,
+      "mean_tokens_per_sec": 16331.384083333334,
+      "mean_energy_mah": null,
+      "mean_cost_usd": 0.0
+    }
+  ],
+  "note": "Locked for M5-M8 once both team members approve this file."
+}

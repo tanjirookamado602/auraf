@@ -53,7 +53,7 @@ mkdir -p "${OUT_DIR}"
 
 if (( ! SKIP_CLOUD )); then
   any_key=0
-  for k in OPENAI_API_KEY GEMINI_API_KEY GOOGLE_API_KEY ANTHROPIC_API_KEY GROQ_API_KEY OPENROUTER_API_KEY; do
+  for k in OPENAI_API_KEY GEMINI_API_KEY GOOGLE_API_KEY ANTHROPIC_API_KEY GROQ_API_KEY OPENROUTER_API_KEY TOKENHARBOR_API_KEY; do
     [[ -n "${!k:-}" ]] && any_key=1
   done
   if (( ! any_key )); then

@@ -40,6 +40,7 @@ class CloudCandidate {
     'anthropic': 'ANTHROPIC_API_KEY',
     'groq': 'GROQ_API_KEY',
     'openrouter': 'OPENROUTER_API_KEY',
+    'tokenharbor': 'TOKENHARBOR_API_KEY',
   };
 
   /// Default models per provider. Override a provider's list with
@@ -56,6 +57,7 @@ class CloudCandidate {
     'anthropic': <String>['claude-haiku-4-5'],
     'groq': <String>['llama-3.1-8b-instant'],
     'openrouter': <String>['google/gemma-4-26b-a4b-it:free'],
+    'tokenharbor': <String>['mimo-v2.6-flash:free'],
   };
 
   /// Default candidates, with model overrides from [env].
@@ -91,6 +93,7 @@ class CloudCandidate {
         'openai' => OpenAiCompatibleClient.openai(modelId, key, httpClient: httpClient),
         'groq' => OpenAiCompatibleClient.groq(modelId, key, httpClient: httpClient),
         'openrouter' => OpenAiCompatibleClient.openrouter(modelId, key, httpClient: httpClient),
+        'tokenharbor' => OpenAiCompatibleClient.tokenharbor(modelId, key, httpClient: httpClient),
         'gemini' => GeminiClient(
             modelId: modelId,
             apiKey: key,

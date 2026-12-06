@@ -51,6 +51,16 @@ class OpenAiCompatibleClient extends CloudApiClient {
         httpClient: httpClient,
       );
 
+  factory OpenAiCompatibleClient.tokenharbor(String model, String key, {http.Client? httpClient}) =>
+      OpenAiCompatibleClient(
+        providerId: 'tokenharbor',
+        modelId: model,
+        apiKey: key,
+        baseUrl: 'https://tokenharbor.ai/v1',
+        maxTokensField: 'max_tokens',
+        httpClient: httpClient,
+      );
+
   final String baseUrl;
   final String maxTokensField;
   final bool sendTemperature;
