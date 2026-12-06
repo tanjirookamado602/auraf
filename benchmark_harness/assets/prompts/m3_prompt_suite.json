@@ -1,0 +1,282 @@
+{
+  "suite_id": "auraf_m3_v1",
+  "description": "AURAF M3 fixed prompt suite. Every candidate (cloud API and on-device SLM) answers the same prompts with the same system prompt, temperature <= 0.1 and >= 3 repetitions. Answers are scored against reference_answer by analysis/m3_m4_reports/quality_scorer.py using eval_type.",
+  "system_prompt": "You are a precise assistant. Follow the requested answer format exactly and do not add extra commentary.",
+  "default_temperature": 0.0,
+  "eval_types": {
+    "exact_match": "1 if the normalised answer equals the reference or an alias (articles, case, punctuation ignored), else 0.",
+    "numeric": "1 if the final number in the answer is within rel_tol (default 1e-3) or abs_tol of the reference, else 0.",
+    "token_f1": "SQuAD-style token F1 between the answer and the best of reference/aliases.",
+    "rubric_rouge": "0.5 x ROUGE-L F1 against the reference + 0.5 x share of rubric points covered (each point is a list of accepted stems)."
+  },
+  "prompts": [
+    {
+      "id": "em_01",
+      "category": "factual",
+      "eval_type": "exact_match",
+      "prompt": "What is the capital city of Australia? Answer with only the city name.",
+      "reference_answer": "Canberra",
+      "max_output_tokens": 16
+    },
+    {
+      "id": "em_02",
+      "category": "classification",
+      "eval_type": "exact_match",
+      "prompt": "Classify the sentiment of this app review as positive, negative or neutral.\n\nReview: \"Since the last update the app drains my battery in two hours and crashes on launch.\"\n\nAnswer with one word.",
+      "reference_answer": "negative",
+      "max_output_tokens": 16
+    },
+    {
+      "id": "em_03",
+      "category": "computer_science",
+      "eval_type": "exact_match",
+      "prompt": "Which data structure gives O(1) average-time insertion and lookup by key: array, linked list, hash map, or binary heap? Answer with only the name of the data structure.",
+      "reference_answer": "hash map",
+      "aliases": ["hashmap", "hash table", "hashtable"],
+      "max_output_tokens": 16
+    },
+    {
+      "id": "em_04",
+      "category": "programming",
+      "eval_type": "exact_match",
+      "prompt": "In Dart, which keyword declares a variable whose value must be known at compile time: var, final, const, or late? Answer with one word.",
+      "reference_answer": "const",
+      "max_output_tokens": 16
+    },
+    {
+      "id": "em_05",
+      "category": "factual",
+      "eval_type": "exact_match",
+      "prompt": "What is the chemical symbol for sodium? Answer with only the symbol.",
+      "reference_answer": "Na",
+      "max_output_tokens": 16
+    },
+    {
+      "id": "em_06",
+      "category": "networking",
+      "eval_type": "exact_match",
+      "prompt": "Which HTTP status code means \"Too Many Requests\"? Answer with only the three-digit code.",
+      "reference_answer": "429",
+      "max_output_tokens": 16
+    },
+    {
+      "id": "em_07",
+      "category": "logical_reasoning",
+      "eval_type": "exact_match",
+      "prompt": "Alice is taller than Bob. Bob is taller than Carol. Dave is taller than Alice. Who is the shortest of the four? Answer with only the name.",
+      "reference_answer": "Carol",
+      "max_output_tokens": 16
+    },
+    {
+      "id": "em_08",
+      "category": "translation",
+      "eval_type": "exact_match",
+      "prompt": "Translate the English word \"water\" into Spanish. Answer with one word.",
+      "reference_answer": "agua",
+      "max_output_tokens": 16
+    },
+    {
+      "id": "nu_01",
+      "category": "applied_math",
+      "eval_type": "numeric",
+      "prompt": "A phone battery holds 5000 mAh. An app draws a constant 400 mA. How many hours until the battery is empty? Give only the final number.",
+      "reference_answer": "12.5",
+      "max_output_tokens": 64
+    },
+    {
+      "id": "nu_02",
+      "category": "applied_math",
+      "eval_type": "numeric",
+      "prompt": "A cloud API charges $0.15 per million input tokens and $0.60 per million output tokens. One request uses 2,000 input tokens and 500 output tokens. What does the request cost in US dollars? Give only the final number.",
+      "reference_answer": "0.0006",
+      "rel_tol": 0.001,
+      "max_output_tokens": 64
+    },
+    {
+      "id": "nu_03",
+      "category": "applied_math",
+      "eval_type": "numeric",
+      "prompt": "A language model generates 129 tokens. The first token arrives 200 ms after dispatch and the last token arrives 4,200 ms after dispatch. Decode throughput is defined as (N - 1) divided by the time from the first to the last token in seconds. What is the throughput in tokens per second? Give only the final number.",
+      "reference_answer": "32",
+      "max_output_tokens": 64
+    },
+    {
+      "id": "nu_04",
+      "category": "arithmetic",
+      "eval_type": "numeric",
+      "prompt": "What is 17 multiplied by 23? Give only the final number.",
+      "reference_answer": "391",
+      "max_output_tokens": 32
+    },
+    {
+      "id": "nu_05",
+      "category": "arithmetic",
+      "eval_type": "numeric",
+      "prompt": "A train travels 180 km in 2.5 hours at a constant speed. What is its speed in km/h? Give only the final number.",
+      "reference_answer": "72",
+      "max_output_tokens": 32
+    },
+    {
+      "id": "nu_06",
+      "category": "word_problem",
+      "eval_type": "numeric",
+      "prompt": "Three workers paint a wall in 12 hours. Working at the same rate, how many hours do four workers need to paint the same wall? Give only the final number.",
+      "reference_answer": "9",
+      "max_output_tokens": 32
+    },
+    {
+      "id": "nu_07",
+      "category": "mathematical_reasoning",
+      "eval_type": "numeric",
+      "prompt": "A virtual energy queue evolves as Q(t+1) = max(Q(t) + E(t) - E_target, 0). Q(0) = 0, E_target = 2, and the energy draws are E(0) = 5, E(1) = 1, E(2) = 4. What is Q(3)? Give only the final number.",
+      "reference_answer": "4",
+      "max_output_tokens": 64
+    },
+    {
+      "id": "nu_08",
+      "category": "arithmetic",
+      "eval_type": "numeric",
+      "prompt": "What is the sum of all integers from 1 to 100 inclusive? Give only the final number.",
+      "reference_answer": "5050",
+      "max_output_tokens": 32
+    },
+    {
+      "id": "f1_01",
+      "category": "reading_comprehension",
+      "eval_type": "token_f1",
+      "prompt": "Passage: The TECNO Camon 18 Pro uses a MediaTek Helio G96 built on a 12 nm process. Its CPU has two Cortex-A76 cores and six Cortex-A55 cores, and graphics are handled by a Mali-G57 MC2 GPU. The phone has 8 GB of RAM and a 5,000 mAh battery.\n\nQuestion: Which GPU does the phone use? Answer with a short phrase taken from the passage.",
+      "reference_answer": "Mali-G57 MC2",
+      "aliases": ["a Mali-G57 MC2 GPU"],
+      "max_output_tokens": 24
+    },
+    {
+      "id": "f1_02",
+      "category": "reading_comprehension",
+      "eval_type": "token_f1",
+      "prompt": "Passage: During the March sprint the team agreed that Hammas will present the cloud API results at the supervisor demo, while Assad will present the on-device runtime measurements. The demo is scheduled for the second week of April in the systems lab.\n\nQuestion: Who will present the on-device runtime measurements? Answer with only the name.",
+      "reference_answer": "Assad",
+      "max_output_tokens": 16
+    },
+    {
+      "id": "f1_03",
+      "category": "reading_comprehension",
+      "eval_type": "token_f1",
+      "prompt": "Passage: Studies of long-context language models found that accuracy is highest when the relevant information appears at the beginning or the end of the input, and degrades significantly when it is placed in the middle of a long context.\n\nQuestion: Where in the input do the models use relevant information least well? Answer with a short phrase.",
+      "reference_answer": "in the middle of a long context",
+      "aliases": ["the middle of the input", "in the middle"],
+      "max_output_tokens": 24
+    },
+    {
+      "id": "f1_04",
+      "category": "reading_comprehension",
+      "eval_type": "token_f1",
+      "prompt": "Passage: The benchmark harness samples the State Collector at 10 Hz. Energy for each run is the trapezoidal integral of the absolute battery current; if the current sensor is missing, the drop in the battery charge counter is used instead.\n\nQuestion: What is used when the current sensor is missing? Answer with a short phrase from the passage.",
+      "reference_answer": "the drop in the battery charge counter",
+      "aliases": ["battery charge counter drop"],
+      "max_output_tokens": 24
+    },
+    {
+      "id": "f1_05",
+      "category": "terminology",
+      "eval_type": "token_f1",
+      "prompt": "In LLM serving benchmarks, what does the abbreviation TTFT stand for? Answer with only the expanded phrase.",
+      "reference_answer": "time to first token",
+      "max_output_tokens": 16
+    },
+    {
+      "id": "f1_06",
+      "category": "reading_comprehension",
+      "eval_type": "token_f1",
+      "prompt": "Passage: AURAF consists of four packages. token_guard budgets the prompt context, hybrid_brain decides whether a request runs in the cloud or on the device, edge_forge runs on-device models, and auraf hosts the state collector, the SQLite logger and the Lyapunov optimizer.\n\nQuestion: Which package decides whether a request runs in the cloud or on the device? Answer with only the package name.",
+      "reference_answer": "hybrid_brain",
+      "aliases": ["hybrid brain"],
+      "max_output_tokens": 16
+    },
+    {
+      "id": "rr_01",
+      "category": "summarization",
+      "eval_type": "rubric_rouge",
+      "prompt": "Summarise the following paragraph in at most two sentences.\n\nWhen a smartphone runs a language model for a long time, its system-on-chip heats up. Once the temperature passes a vendor-defined limit, the operating system lowers the CPU and GPU clock frequencies to protect the hardware. This thermal throttling makes every following token slower to generate, so latency rises and throughput falls even though the model and the prompt have not changed. Benchmarks that do not let the device cool down between runs therefore mix the effect of the model with the effect of heat.",
+      "reference_answer": "Running a language model for long heats the phone until the operating system throttles CPU and GPU clocks, which raises latency and lowers throughput. Benchmarks without cool-down between runs therefore confound model performance with thermal effects.",
+      "rubric": [
+        ["heat", "temperature", "thermal", "hot"],
+        ["throttl", "lower clock", "lowers the cpu", "reduce clock", "clock frequenc"],
+        ["slow", "latency", "throughput"],
+        ["cool"]
+      ],
+      "max_output_tokens": 120
+    },
+    {
+      "id": "rr_02",
+      "category": "explanation",
+      "eval_type": "rubric_rouge",
+      "prompt": "In three sentences, explain the main trade-offs between running a language model on the phone and calling a cloud API.",
+      "reference_answer": "On-device inference works offline, keeps data private and costs nothing per request, but small models give lower quality and use battery, memory and heat on the phone. Cloud APIs offer larger, higher-quality models without draining the device, but they need a network connection, add network latency and charge per token. The right choice depends on connectivity, battery, cost budget and the quality the task needs.",
+      "rubric": [
+        ["offline", "network", "connectivity", "internet"],
+        ["privacy", "private", "data"],
+        ["cost", "price", "per token", "pay", "money"],
+        ["battery", "energy", "power", "heat"],
+        ["quality", "larger model", "bigger model", "accura", "capab"],
+        ["latency", "delay", "speed", "fast"]
+      ],
+      "max_output_tokens": 160
+    },
+    {
+      "id": "rr_03",
+      "category": "explanation",
+      "eval_type": "rubric_rouge",
+      "prompt": "In two or three sentences, explain what quantizing a language model from 16-bit to 4-bit weights does, including one benefit and one cost.",
+      "reference_answer": "Quantization stores the model weights with fewer bits, for example 4-bit integers instead of 16-bit floats. This shrinks the model several times, lowers memory use and usually speeds up inference on phones. The cost is some loss of accuracy or output quality because the weights are approximated.",
+      "rubric": [
+        ["fewer bits", "lower precision", "4-bit", "4 bit", "precision"],
+        ["memory", "smaller", "size", "ram", "storage"],
+        ["faster", "speed", "latency", "throughput", "efficien"],
+        ["accura", "quality", "error", "degrad", "loss"]
+      ],
+      "max_output_tokens": 140
+    },
+    {
+      "id": "rr_04",
+      "category": "summarization",
+      "eval_type": "rubric_rouge",
+      "prompt": "Summarise this bug report in one or two sentences for a release note.\n\nBug report: On Android 12 devices with MediaTek chips, opening the Results tab after a benchmark of more than 100 runs freezes the UI for about four seconds. Profiling shows the per-cell averages are computed on the UI isolate by reading every telemetry sample from SQLite. Moving the aggregation into a single SQL GROUP BY query removes the freeze.",
+      "reference_answer": "Fixed a UI freeze of about four seconds when opening the Results tab after large benchmarks on Android 12 MediaTek devices, by computing per-cell averages with one SQL GROUP BY query instead of reading every sample on the UI isolate.",
+      "rubric": [
+        ["freez", "hang", "stall", "unresponsive", "lag"],
+        ["results tab", "results screen", "results"],
+        ["group by", "sql", "query", "database"],
+        ["ui isolate", "ui thread", "main thread"]
+      ],
+      "max_output_tokens": 100
+    },
+    {
+      "id": "rr_05",
+      "category": "explanation",
+      "eval_type": "rubric_rouge",
+      "prompt": "In two or three sentences, explain why trimming a long chat history to only the most recent messages can hurt the quality of the next answer.",
+      "reference_answer": "Keeping only the newest messages drops earlier turns, which often contain the original task, constraints or facts the user gave. The model then answers without that context, so it may forget requirements, contradict earlier decisions or ask again for information it already had.",
+      "rubric": [
+        ["earlier", "older", "first", "beginning", "previous"],
+        ["instruction", "task", "constraint", "requirement", "goal"],
+        ["context", "information", "detail", "fact"],
+        ["forget", "lose", "lost", "miss", "contradict", "inconsisten"]
+      ],
+      "max_output_tokens": 120
+    },
+    {
+      "id": "rr_06",
+      "category": "code_explanation",
+      "eval_type": "rubric_rouge",
+      "prompt": "Explain in two sentences what this Dart function does.\n\n```dart\nvoid Function() debounce(void Function() action, Duration wait) {\n  Timer? timer;\n  return () {\n    timer?.cancel();\n    timer = Timer(wait, action);\n  };\n}\n```",
+      "reference_answer": "It returns a debounced version of the action: every call cancels the pending timer and starts a new one. The action therefore runs only once, after the calls have stopped for the given wait duration.",
+      "rubric": [
+        ["debounc"],
+        ["cancel", "reset", "restart"],
+        ["timer", "wait", "delay", "duration"],
+        ["once", "last call", "stopped", "stop", "after"]
+      ],
+      "max_output_tokens": 120
+    }
+  ]
+}

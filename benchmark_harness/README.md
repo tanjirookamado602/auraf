@@ -112,3 +112,42 @@ These cover:
 * the SQLite log (an atomic run-plus-samples write, CSV header and order, the v1 → v2 schema upgrade);
 * the network and device backends;
 * a full 24-run matrix against an in-memory database.
+
+## Milestone 3: cloud API tryouts (Hammas)
+
+M3 replaces the simulated cloud backend with real providers and compares them against the on-device runtimes. Everything is driven by one fixed prompt suite.
+
+| Piece | Location |
+| :--- | :--- |
+| Fixed prompt suite: 28 prompts with reference answers and `eval_type`, temperature 0 | `assets/prompts/m3_prompt_suite.json` |
+| Streaming clients: OpenAI, Groq and OpenRouter (OpenAI-compatible), Gemini, Anthropic | `lib/runners/cloud_apis/provider_clients.dart` |
+| Suite runner: rep → prompt → provider order, cost from usage, optional telemetry probe | `lib/runners/cloud_apis/cloud_suite_runner.dart` |
+| Shared raw-run row (also for `local_runtimes/`) | `lib/runners/cloud_apis/raw_run.dart` |
+| Telemetry probe (M2 recorder and cool-down); real cloud behind `InferenceBackend` | `lib/runners/cloud_apis/harness_adapters.dart` |
+| Laptop command-line tool | `tool/m3_cloud_suite.dart` |
+| On-phone run with energy, RAM and temperature | `integration_test/m3_cloud_suite_test.dart` |
+| Host tests, with recorded SSE streams for every provider | `test/cloud_apis_test.dart` |
+| Scoring, ranking, M4 gates | `analysis/m3_m4_reports/` |
+| One command | `scripts/run_m3_ranking.sh` |
+
+**API keys.** Keys come only from environment variables: `OPENAI_API_KEY`, `GEMINI_API_KEY` (or `GOOGLE_API_KEY`), `ANTHROPIC_API_KEY`, `GROQ_API_KEY` and `OPENROUTER_API_KEY`. They are never logged or written to results. With `--cloud-on-phone`, the keys are passed as `--dart-define`, so they end up inside that debug APK; do not share it.
+
+**Default models.**
+
+* One low-cost model each from OpenAI, Gemini, Anthropic and Groq: `gpt-4o-mini`, `gemini-2.5-flash-lite`, `claude-haiku-4-5` and `llama-3.1-8b-instant`.
+* One free OpenRouter model, using `OPENROUTER_API_KEY`: `google/gemma-4-26b-a4b-it:free`.
+
+Change them with `AURAF_<PROVIDER>_MODEL`, with `AURAF_OPENROUTER_MODELS=a,b`, or with `--candidate provider:model`. Only chat models can be benchmarked: embedding and Decisions-API models do not return text answers.
+
+**Rate limits.** Free OpenRouter models have per-minute and per-day request caps. The clients retry 429/502/503/529 responses up to 3 times, honouring `Retry-After`, and the wait is not counted in TTFT. Even so, a full run (28 prompts × 3 reps = 84 requests per free model) can exceed a small daily cap, so check your account's limits first.
+
+**Prices.** Prices are a snapshot in `cloud_pricing.dart`. Check them on the day of the run, and correct them with `--pricing prices.json`.
+
+**Timing.** Every request is streamed. TTFT is the time from dispatch to the first text delta, measured on the calling isolate. Token counts come from the provider's `usage` block. Requests longer than 60 s count as `timeout`.
+
+```bash
+cd benchmark_harness
+dart run tool/m3_cloud_suite.dart --dry-run          # list candidates and request count
+dart run tool/m3_cloud_suite.dart --reps 3           # writes results/m3_model_comparison/cloud_raw_runs.jsonl
+flutter test test/cloud_apis_test.dart
+```

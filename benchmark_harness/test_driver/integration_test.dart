@@ -20,6 +20,20 @@ Future<void> main() {
       await text('records_csv', 'm2_benchmark_results.csv');
       await text('samples_csv', 'm2_device_state_samples.csv');
       await text('summary_json', 'm2_run_summary.json');
+      // Generic channel (M3+): {'files': {'relative/path': 'text'}}.
+      final files = data['files'];
+      if (files is Map) {
+        for (final entry in files.entries) {
+          final rel = entry.key.toString();
+          if (rel.split('/').contains('..') || rel.startsWith('/')) {
+            stderr.writeln('ignoring unsafe result path $rel');
+            continue;
+          }
+          final out = File('${dir.path}/$rel');
+          await out.parent.create(recursive: true);
+          await out.writeAsString(entry.value.toString());
+        }
+      }
       final db = data['sqlite_base64'];
       if (db is String) {
         await File('${dir.path}/auraf_telemetry.db').writeAsBytes(base64Decode(db));
