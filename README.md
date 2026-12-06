@@ -1,6 +1,6 @@
 # AURAF: Adaptive Unified Runtime Architecture for Flutter
 
-[![Milestone](https://img.shields.io/badge/Milestone-M2%20Complete%20%7C%20M3--M4%20Ready-blue)](docs/AURAF_MILESTONES_2_3_4.md)
+[![Milestone](https://img.shields.io/badge/Milestone-M2%20Complete%20%7C%20M3%20On--Device%20Complete%20%7C%20M4%20Ready-blue)](docs/AURAF_MILESTONES_2_3_4.md)
 [![Project](https://img.shields.io/badge/Project-Final%20Year%20Project-success)](#)
 [![Supervisor](https://img.shields.io/badge/Supervisor-Dr.%20Rao%20Wakeel%20Ahmad-orange)](#)
 
@@ -53,12 +53,9 @@ The workspace is organized into a modular mono-repository consisting of four int
 
 ---
 
-## 2. Milestone 2 (M2) Goals & Supervisor Demo Requirements
+## 2. Milestone Progress & Deliverables
 
-Milestone 2 establishes the empirical baseline, telemetry logging infrastructure, and automated benchmarking harness for AURAF.
-
-### Target Deliverables for Demo with Dr. Rao Wakeel Ahmad:
-
+### Milestone 2 (M2) — Telemetry Collector & Benchmark Harness *(Complete)*
 1. **Formal Measurement Protocol (`docs/AURAF_MILESTONES_2_3_4.md` §2)**:
    * Rigorous definitions of Time To First Token (TTFT), tokens/sec, battery drain ($mAh$), thermal cool-down thresholds, and Lyapunov virtual queues ($Q_e, Q_q$).
    * A $4 \times 3$ experimental matrix (4 network states $\times$ 3 context sizes: 0.5k, 2k, 8k tokens) evaluated with 5 repetitions per condition.
@@ -66,19 +63,29 @@ Milestone 2 establishes the empirical baseline, telemetry logging infrastructure
    * Real-time sampling of battery level, discharge current ($mA$), device temperature ($^\circ C$), available RAM ($MB$), and network condition.
    * High-throughput, non-blocking telemetry persistence into a local SQLite database (`BenchmarkRecord` schema).
 3. **One-Command Automated Benchmark Harness (`benchmark_harness/` & `scripts/`)**:
-   * An integration-test-driven harness that executes test sequences on a connected physical Android device.
-   * Triggerable via a single terminal command that executes the suite, queries the SQLite database, and exports validated results to `results/m2_benchmark_results.csv`.
+   * Integration-test-driven harness executing on physical Android devices and exporting validated results to `results/m2_benchmark_results.csv`.
+
+### Milestone 3 (M3) — On-Device Model & Runtime Tryouts *(Assad On-Device Complete)*
+1. **Dual-Runtime Driver (`benchmark_harness/lib/runners/local_runtimes/`)**:
+   * `LlamadartRuntimeDriver` wrapping **`llama.cpp`** (`.gguf`) and **`LiteRT-LM`** (`.litertlm`) via `llamadart: ^0.25.1` with token-by-token streaming, typed failure classification (`modelMissing`, `oom`, `loadFailed`, `timeout`, `thermalViolation`, `inferenceError`), and 10 Hz `StateCollector` / `ThermalCooldown` integration.
+   * `LocalModelCatalog` covering 4 SLM families (`Llama-3.2-1B`, `Qwen2.5-1.5B`, `Gemma-2-2B`, `Phi-3.5-mini`, `LFM3-1.7B`) across 4-bit and 8-bit quantizations.
+2. **One-Command Staged Execution (`scripts/`)**:
+   * `scripts/download_m3_models.sh` (resumable batched Hugging Face downloader) and `scripts/run_m3_local_benchmarks.sh` (ADB `run-as` internal-storage staging compatible with Android 12–16, `--append` batch merging, and CSV/JSONL export).
+3. **Empirical Cross-Device Hardware Findings**:
+   * **`llama.cpp` wins decisively over `LiteRT-LM` on mid-range Android:** On **TECNO CH7n** (Android 12, MediaTek), all 8 `llama.cpp` configs passed (`qwen2_5_1_5b_q4_llamacpp`: `9.008 tok/s`, `2290.50 MB` RAM; `llama3_2_1b_q8_llamacpp`: `1910.38 ms` TTFT, `2.06 mAh`, `8.580 tok/s`), while 1.5B–1.7B `LiteRT-LM` bundles hit Android LMK on CPU (`:nocache`) or 60s timeout / GPU engine creation failures on Mali GPU.
+   * **Cross-SoC validation on `vivo V2546` (Android 16, Qualcomm Snapdragon `bengal`):** 1B–1.5B `llama.cpp` models completed cleanly (`llama3_2_1b_q4_llamacpp`: `7.840 tok/s`, `1318.10 MB` RAM; `qwen2_5_1_5b_q4_llamacpp`: `5.957 tok/s`, `1475.57 MB` RAM), while `3.8B` (`Phi-3.5-mini`) hit the 60s TTFT budget (`Q4_K_M`) and Android LMK (`Q8_0`), establishing clear on-device hardware limits.
+   * **Remaining M3 Sync:** Hammas's Cloud API runner, reference answer dataset (`m3_prompts.json`), and combined `ranked_comparison.csv` scorer (`feat/m3-cloud-and-ranking`).
 
 ---
 
 ## 3. Team Member Roles & Branching Strategy
 
-| Team Member | Reg ID | Primary Milestone 2 Focus | Working Git Branch |
+| Team Member | Reg ID | Primary Focus (M2–M4) | Working Git Branches |
 | :--- | :--- | :--- | :--- |
-| **Muhammad Hammas Rasheed** | `23-CS-98` | Telemetry Collector, SQLite Logger, Benchmark Harness UI & Execution Script | `feat/hammas-collector-and-harness` |
-| **Muhammad Assad Ullah** | `23-CS-78` | Measurement Protocol, Data Contracts, Core State/Action Models, Lyapunov Equations | `feat/assad-protocol-and-models` |
+| **Muhammad Hammas Rasheed** | `23-CS-98` | Telemetry Collector, SQLite Logger, M3 Cloud APIs & Weighted Scorer, M4 `token_guard` Core | `feat/hammas-collector-and-harness`, `feat/m3-cloud-and-ranking`, `feat/m4-token-guard-core` |
+| **Muhammad Assad Ullah** | `23-CS-78` | Protocol & Lyapunov Models (M2), On-Device `llama.cpp` + `LiteRT-LM` Tryouts (M3), M4 Tests & API A/B Eval | `feat/assad-protocol-and-models`, `feat/m3-local-runtimes` *(merged)*, `feat/m4-token-guard-eval` |
 
-Both members work on isolated branches with decoupled directories and integrate via Pull Requests against the shared contract.
+Both members work on isolated branches with decoupled directories and integrate via Pull Requests against `main`.
 
 ---
 
