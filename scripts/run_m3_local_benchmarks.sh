@@ -133,7 +133,7 @@ flutter build apk --debug --target-platform android-arm64 \
   --target=integration_test/m3_local_benchmark_test.dart \
   "${DART_DEFINES[@]}"
 adb -s "${DEVICE}" install -r -g build/app/outputs/flutter-apk/app-debug.apk
-adb -s "${DEVICE}" shell "mkdir -p '${APP_MODEL_DIR}' && cp -n '${PERSISTENT_MODEL_DIR}'/*.gguf '${APP_MODEL_DIR}/' 2>/dev/null || true; cp -n '${PERSISTENT_MODEL_DIR}'/*.litertlm '${APP_MODEL_DIR}/' 2>/dev/null || true"
+adb -s "${DEVICE}" shell "run-as com.auraf.benchmark mkdir -p files/models && for f in '${PERSISTENT_MODEL_DIR}'/*.gguf '${PERSISTENT_MODEL_DIR}'/*.litertlm; do [ -e \"\$f\" ] || continue; b=\$(basename \"\$f\"); cat \"\$f\" | run-as com.auraf.benchmark tee \"files/models/\$b\" >/dev/null; done"
 
 flutter drive \
   -d "${DEVICE}" \

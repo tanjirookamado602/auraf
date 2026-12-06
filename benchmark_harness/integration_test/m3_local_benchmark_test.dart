@@ -44,6 +44,7 @@ void main() {
     expect(probe.availableRamMb, greaterThan(0));
 
     final tempDir = await getTemporaryDirectory();
+    final appSupportDir = await getApplicationSupportDirectory();
     final extDir = await getExternalStorageDirectory();
     final cacheDir = Directory('${tempDir.path}/litert_cache');
     await cacheDir.create(recursive: true);
@@ -51,6 +52,7 @@ void main() {
     final config = M3LocalBenchmarkConfig.fromEnvironment();
     final searchDirs = <String>[
       ...config.searchDirs,
+      '${appSupportDir.path}/models',
       if (extDir != null) '${extDir.path}/models',
       ...LocalModelCatalog.defaultAndroidSearchDirs,
     ];
