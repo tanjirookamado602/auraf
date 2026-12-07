@@ -1,22 +1,14 @@
 # M3 leaderboard
 
-Generated 2026-12-06T21:30:31+00:00 from cloud_raw_runs.jsonl, local_raw_runs.jsonl, local_raw_runs.csv (suite `auraf_m3_v1`, 28 prompts). Weights: docs/AURAF_MILESTONES_2_3_4.md section 4.2.
+Generated 2026-12-07T10:03:31+00:00 from cloud_raw_runs.jsonl, local_raw_runs.jsonl, local_raw_runs.csv (suite `auraf_m3_v1`, 28 prompts). Weights: docs/AURAF_MILESTONES_2_3_4.md section 4.2.
 
 ## On-device pool (per phone)
 
 | # | candidate | device | quality | TTFT ms | tok/s | energy mAh | cost $/req | score | notes |
 |--:|:--|:--|--:|--:|--:|--:|--:|--:|:--|
-| 1 | `litert_lm/lfm3-1.7b` | TECNO_MOBILE_LIMITED_TECNO_CH7n_Android_12 | 0.000 |  |  | n/a | 0.000000 | 0.000 | disqualified: incomplete: 0/28 prompts; ignored 2 prompt(s) not in suite |
-| 2 | `litert_lm/lfm3-1.7b` | TECNO_MOBILE_LIMITED_TECNO_CH7n_Android_12 | 0.000 |  |  | n/a | 0.000000 | 0.000 | disqualified: incomplete: 0/28 prompts; ignored 2 prompt(s) not in suite |
-| 3 | `litert_lm/qwen2.5-1.5b-instruct` | TECNO_MOBILE_LIMITED_TECNO_CH7n_Android_12 | 0.000 |  |  | n/a | 0.000000 | 0.000 | disqualified: incomplete: 0/28 prompts; ignored 2 prompt(s) not in suite |
-| 4 | `llamacpp/gemma-2-2b-it` | TECNO_MOBILE_LIMITED_TECNO_CH7n_Android_12 | 0.000 |  |  | n/a | 0.000000 | 0.000 | disqualified: incomplete: 0/28 prompts; ignored 2 prompt(s) not in suite |
-| 5 | `llamacpp/gemma-2-2b-it` | TECNO_MOBILE_LIMITED_TECNO_CH7n_Android_12 | 0.000 |  |  | n/a | 0.000000 | 0.000 | disqualified: incomplete: 0/28 prompts; ignored 2 prompt(s) not in suite |
-| 6 | `llamacpp/llama-3.2-1b-instruct` | TECNO_MOBILE_LIMITED_TECNO_CH7n_Android_12 | 0.000 |  |  | n/a | 0.000000 | 0.000 | disqualified: incomplete: 0/28 prompts; ignored 2 prompt(s) not in suite |
-| 7 | `llamacpp/llama-3.2-1b-instruct` | TECNO_MOBILE_LIMITED_TECNO_CH7n_Android_12 | 0.000 |  |  | n/a | 0.000000 | 0.000 | disqualified: incomplete: 0/28 prompts; ignored 2 prompt(s) not in suite |
-| 8 | `llamacpp/phi-3.5-mini-instruct` | TECNO_MOBILE_LIMITED_TECNO_CH7n_Android_12 | 0.000 |  |  | n/a | 0.000000 | 0.000 | disqualified: incomplete: 0/28 prompts; ignored 2 prompt(s) not in suite |
-| 9 | `llamacpp/phi-3.5-mini-instruct` | TECNO_MOBILE_LIMITED_TECNO_CH7n_Android_12 | 0.000 |  |  | n/a | 0.000000 | 0.000 | disqualified: incomplete: 0/28 prompts; ignored 2 prompt(s) not in suite |
-| 10 | `llamacpp/qwen2.5-1.5b-instruct` | TECNO_MOBILE_LIMITED_TECNO_CH7n_Android_12 | 0.000 |  |  | n/a | 0.000000 | 0.000 | disqualified: incomplete: 0/28 prompts; ignored 2 prompt(s) not in suite |
-| 11 | `llamacpp/qwen2.5-1.5b-instruct` | TECNO_MOBILE_LIMITED_TECNO_CH7n_Android_12 | 0.000 |  |  | n/a | 0.000000 | 0.000 | disqualified: incomplete: 0/28 prompts; ignored 2 prompt(s) not in suite |
+| 1 | `llama3_2_1b_q4_llamacpp` | TECNO_MOBILE_LIMITED_TECNO_CH7n_Android_12 | 0.550 | 1629 | 7.2 | 0.716 | 0.000000 | 0.567 | WINNER |
+| 2 | `qwen2_5_1_5b_q4_llamacpp` | TECNO_MOBILE_LIMITED_TECNO_CH7n_Android_12 | 0.583 | 2011 | 6.6 | 1.108 | 0.000000 | 0.546 |  |
+| 3 | `llama3_2_1b_q8_llamacpp` | TECNO_MOBILE_LIMITED_TECNO_CH7n_Android_12 | 0.551 | 1154 | 4.8 | 1.291 | 0.000000 | 0.170 |  |
 
 ## Cloud pool
 
