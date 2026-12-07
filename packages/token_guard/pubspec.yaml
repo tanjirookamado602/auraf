@@ -3,7 +3,8 @@ description: >-
   AURAF context budgeting: estimates prompt tokens and API cost, and trims a
   chat history to a token budget with sliding-window, head-tail or extractive
   summary strategies.
-publish_to: none
+repository: https://github.com/tanjirookamado602/auraf
+issue_tracker: https://github.com/tanjirookamado602/auraf/issues
 version: 0.4.0
 
 environment:
