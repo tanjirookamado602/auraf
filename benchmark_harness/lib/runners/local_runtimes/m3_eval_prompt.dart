@@ -39,7 +39,10 @@ class M3EvalPrompt {
     };
     return items.map((dynamic entry) {
       final map = entry as Map<String, dynamic>;
-      if (map.containsKey('prompt_id') || map.containsKey('prompt_text')) {
+      if (map.containsKey('prompt_id') ||
+          map.containsKey('prompt_text') ||
+          map.containsKey('reference_answer') ||
+          map.containsKey('max_output_tokens')) {
         return M3EvalPrompt(
           promptId: map['prompt_id']?.toString() ??
               map['id']?.toString() ??
@@ -50,6 +53,7 @@ class M3EvalPrompt {
               '',
           expectedResponseTokens:
               (map['expected_response_tokens'] as num?)?.toInt() ??
+                  (map['max_output_tokens'] as num?)?.toInt() ??
                   (map['max_tokens'] as num?)?.toInt() ??
                   128,
           targetTokens: (map['target_tokens'] as num?)?.toInt() ?? 512,
