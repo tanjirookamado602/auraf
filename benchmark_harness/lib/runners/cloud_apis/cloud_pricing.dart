@@ -38,6 +38,7 @@ class CloudPricing {
     'anthropic/claude-sonnet-4-5': (3.00, 15.00),
     'groq/llama-3.1-8b-instant': (0.05, 0.08),
     'groq/llama-3.3-70b-versatile': (0.59, 0.79),
+    'groq/openai/gpt-oss-120b': (0.15, 0.60),
   };
 
   /// (input, output) price for `provider/model`, matching dated model ids by
@@ -45,8 +46,11 @@ class CloudPricing {
   (double, double)? lookup(String providerId, String modelId) {
     final exact = _prices['$providerId/$modelId'];
     if (exact != null) return exact;
-    // OpenRouter's `:free` variants cost nothing per token.
-    if (providerId == 'openrouter' && modelId.endsWith(':free')) return (0.0, 0.0);
+    // OpenRouter and TokenHarbor `:free` variants cost nothing per token.
+    if ((providerId == 'openrouter' || providerId == 'tokenharbor') &&
+        modelId.endsWith(':free')) {
+      return (0.0, 0.0);
+    }
     String? best;
     for (final key in _prices.keys) {
       final slash = key.indexOf('/');

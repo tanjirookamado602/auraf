@@ -249,7 +249,8 @@ void main() {
       expect(() => CloudCandidate.parse('acme:model'), throwsFormatException);
       final d = CloudCandidate.defaults({'AURAF_OPENAI_MODEL': 'gpt-4.1-mini'});
       expect(d.map((c) => c.id), contains('openai/gpt-4.1-mini'));
-      expect(d.length, 5);
+      expect(d.length, 6);
+      expect(d.map((c) => c.id), contains('tokenharbor/mimo-v2.6-flash:free'));
       expect(d.where((c) => c.providerId == 'openrouter').map((c) => c.modelId),
           <String>['google/gemma-4-26b-a4b-it:free']);
       final custom = CloudCandidate.defaults({'AURAF_OPENROUTER_MODELS': 'a/b:free, c/d '});
