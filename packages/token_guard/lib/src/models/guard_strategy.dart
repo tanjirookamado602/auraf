@@ -15,8 +15,10 @@ enum GuardStrategy {
   /// Name used in CSV logs (`strategy` column of the M4 A/B schema).
   final String wireName;
 
-  static GuardStrategy fromWireName(String name) => GuardStrategy.values.firstWhere(
+  static GuardStrategy fromWireName(String name) =>
+      GuardStrategy.values.firstWhere(
         (s) => s.wireName == name,
-        orElse: () => throw ArgumentError.value(name, 'name', 'unknown strategy'),
+        orElse: () =>
+            throw ArgumentError.value(name, 'name', 'unknown strategy'),
       );
 }

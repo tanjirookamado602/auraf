@@ -5,7 +5,7 @@ description: >-
   summary strategies.
 repository: https://github.com/tanjirookamado602/auraf
 issue_tracker: https://github.com/tanjirookamado602/auraf/issues
-version: 0.4.0
+version: 0.1.0
 
 environment:
   sdk: '>=3.0.0 <4.0.0'

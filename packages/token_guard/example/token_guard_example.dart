@@ -27,7 +27,8 @@ void main(List<String> argv) {
       : const <int>[768, 1280, 2304];
 
   final history = args.containsKey('conversation')
-      ? (jsonDecode(File(args['conversation']!).readAsStringSync()) as List<Object?>)
+      ? (jsonDecode(File(args['conversation']!).readAsStringSync())
+              as List<Object?>)
           .cast<Map<String, Object?>>()
           .map(ChatMessage.fromJson)
           .toList()
@@ -40,7 +41,8 @@ void main(List<String> argv) {
       'for $provider/$model'
       '${price == null ? ' (no price in catalog)' : ' at \$${price.inputUsdPerMTok}/M input'}');
   print('');
-  print('${'strategy'.padRight(20)}${'budget'.padLeft(7)}${'tokens'.padLeft(14)}'
+  print(
+      '${'strategy'.padRight(20)}${'budget'.padLeft(7)}${'tokens'.padLeft(14)}'
       '${'saved'.padLeft(8)}${'msgs'.padLeft(8)}${'input \$'.padLeft(12)}${'saved \$/1k req'.padLeft(16)}');
   for (final budget in budgets) {
     for (final strategy in GuardStrategy.values) {
@@ -75,7 +77,8 @@ void main(List<String> argv) {
   print('\nextractive_summary @ ${budgets.first} keeps:');
   for (final m in r.trimmedMessages) {
     final text = m.content.replaceAll('\n', ' ⏎ ');
-    print('  [${m.role.wireName}] ${text.length > 110 ? '${text.substring(0, 110)}…' : text}');
+    print(
+        '  [${m.role.wireName}] ${text.length > 110 ? '${text.substring(0, 110)}…' : text}');
   }
 
   // Calibration: fit the estimator to `usage.prompt_tokens` reported by an

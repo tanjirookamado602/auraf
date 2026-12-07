@@ -14,7 +14,8 @@ enum MessageRole {
 
   static MessageRole fromWireName(String name) => MessageRole.values.firstWhere(
         (r) => r.wireName == name,
-        orElse: () => throw ArgumentError.value(name, 'name', 'unknown message role'),
+        orElse: () =>
+            throw ArgumentError.value(name, 'name', 'unknown message role'),
       );
 }
 
@@ -48,7 +49,8 @@ class ChatMessage {
         content: json['content'] as String,
         pinned: json['pinned'] as bool? ?? false,
         metadata: Map<String, Object?>.unmodifiable(
-            (json['metadata'] as Map<String, Object?>?) ?? const <String, Object?>{}),
+            (json['metadata'] as Map<String, Object?>?) ??
+                const <String, Object?>{}),
       );
 
   final MessageRole role;
@@ -93,7 +95,8 @@ class ChatMessage {
 
   @override
   String toString() {
-    final preview = content.length > 40 ? '${content.substring(0, 40)}…' : content;
+    final preview =
+        content.length > 40 ? '${content.substring(0, 40)}…' : content;
     return 'ChatMessage(${role.wireName}${pinned ? ', pinned' : ''}: "$preview")';
   }
 }

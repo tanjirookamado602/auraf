@@ -17,7 +17,8 @@ import 'context_strategy.dart';
 /// + 0.15 if it is the first sentence of its message
 /// + 0.05 × recency.
 class ExtractiveSummaryStrategy extends ContextStrategy {
-  const ExtractiveSummaryStrategy({this.tailShare = 0.5, this.maxCandidates = 300});
+  const ExtractiveSummaryStrategy(
+      {this.tailShare = 0.5, this.maxCandidates = 300});
 
   /// Share of the budget left after the newest message given to verbatim
   /// recent turns; the rest goes to the summary.
@@ -26,7 +27,8 @@ class ExtractiveSummaryStrategy extends ContextStrategy {
   /// Upper bound on scored sentences (keeps cost linear on huge histories).
   final int maxCandidates;
 
-  static const String summaryHeader = 'Summary of the earlier conversation (key sentences, extracted):';
+  static const String summaryHeader =
+      'Summary of the earlier conversation (key sentences, extracted):';
 
   @override
   GuardStrategy get kind => GuardStrategy.extractiveSummary;
@@ -37,7 +39,8 @@ class ExtractiveSummaryStrategy extends ContextStrategy {
     TokenEstimator estimator,
     int effectiveBudget,
   ) {
-    final b = PromptBuilder(request, estimator, effectiveBudget)..addMandatory();
+    final b = PromptBuilder(request, estimator, effectiveBudget)
+      ..addMandatory();
     final optional = b.optionalIndices;
     if (optional.isEmpty) return b.build();
 
@@ -49,7 +52,8 @@ class ExtractiveSummaryStrategy extends ContextStrategy {
     var firstTail = newest;
     for (final i in optional.reversed.skip(1)) {
       final cost = b.messageCost(request.messages[i]);
-      if (cost > tailBudget || !b.tryAdd(i.toDouble(), request.messages[i], index: i)) break;
+      if (cost > tailBudget ||
+          !b.tryAdd(i.toDouble(), request.messages[i], index: i)) break;
       tailBudget -= cost;
       firstTail = i;
     }
@@ -63,7 +67,8 @@ class ExtractiveSummaryStrategy extends ContextStrategy {
     return b.build(summarised: summary.sources);
   }
 
-  _Summary? _summarise(TokenBudgetRequest request, PromptBuilder b, List<int> middle) {
+  _Summary? _summarise(
+      TokenBudgetRequest request, PromptBuilder b, List<int> middle) {
     final messages = request.messages;
     final candidates = <_Sentence>[];
     for (final i in middle) {
@@ -77,14 +82,17 @@ class ExtractiveSummaryStrategy extends ContextStrategy {
     if (candidates.isEmpty) return null;
 
     // Document frequency over every non-mandatory message.
-    final docs = b.optionalIndices.map((i) => _terms(messages[i].content).toSet()).toList();
+    final docs = b.optionalIndices
+        .map((i) => _terms(messages[i].content).toSet())
+        .toList();
     final df = <String, int>{};
     for (final d in docs) {
       for (final t in d) {
         df[t] = (df[t] ?? 0) + 1;
       }
     }
-    double idf(String t) => math.log((docs.length + 1) / ((df[t] ?? 0) + 1)) + 1;
+    double idf(String t) =>
+        math.log((docs.length + 1) / ((df[t] ?? 0) + 1)) + 1;
 
     final newestUser = b.optionalIndices.lastWhere(
       (i) => messages[i].role == MessageRole.user,
@@ -200,17 +208,122 @@ class ExtractiveSummaryStrategy extends ContextStrategy {
       .toList();
 
   static const Set<String> _stopwords = <String>{
-    'a', 'an', 'the', 'and', 'or', 'but', 'if', 'then', 'else', 'of', 'to', 'in',
-    'on', 'at', 'by', 'for', 'with', 'about', 'as', 'into', 'from', 'up', 'down',
-    'is', 'are', 'was', 'were', 'be', 'been', 'being', 'am', 'do', 'does', 'did',
-    'have', 'has', 'had', 'it', 'its', 'this', 'that', 'these', 'those', 'there',
-    'here', 'i', 'you', 'he', 'she', 'we', 'they', 'me', 'him', 'her', 'us',
-    'them', 'my', 'your', 'our', 'their', 'what', 'which', 'who', 'whom', 'how',
-    'when', 'where', 'why', 'can', 'could', 'should', 'would', 'will', 'shall',
-    'may', 'might', 'must', 'so', 'not', 'no', 'yes', 'all', 'any', 'some', 'just',
-    'also', 'very', 'too', 'than', 'only', 'own', 'same', 'such', 'more', 'most',
-    'other', 'each', 'both', 'few', 'over', 'under', 'again', 'once', 'out', 'off',
-    'now', 'please', 'thanks', 'thank', 'ok', 'okay', 'sure', 'let', 'll', 've', 're',
+    'a',
+    'an',
+    'the',
+    'and',
+    'or',
+    'but',
+    'if',
+    'then',
+    'else',
+    'of',
+    'to',
+    'in',
+    'on',
+    'at',
+    'by',
+    'for',
+    'with',
+    'about',
+    'as',
+    'into',
+    'from',
+    'up',
+    'down',
+    'is',
+    'are',
+    'was',
+    'were',
+    'be',
+    'been',
+    'being',
+    'am',
+    'do',
+    'does',
+    'did',
+    'have',
+    'has',
+    'had',
+    'it',
+    'its',
+    'this',
+    'that',
+    'these',
+    'those',
+    'there',
+    'here',
+    'i',
+    'you',
+    'he',
+    'she',
+    'we',
+    'they',
+    'me',
+    'him',
+    'her',
+    'us',
+    'them',
+    'my',
+    'your',
+    'our',
+    'their',
+    'what',
+    'which',
+    'who',
+    'whom',
+    'how',
+    'when',
+    'where',
+    'why',
+    'can',
+    'could',
+    'should',
+    'would',
+    'will',
+    'shall',
+    'may',
+    'might',
+    'must',
+    'so',
+    'not',
+    'no',
+    'yes',
+    'all',
+    'any',
+    'some',
+    'just',
+    'also',
+    'very',
+    'too',
+    'than',
+    'only',
+    'own',
+    'same',
+    'such',
+    'more',
+    'most',
+    'other',
+    'each',
+    'both',
+    'few',
+    'over',
+    'under',
+    'again',
+    'once',
+    'out',
+    'off',
+    'now',
+    'please',
+    'thanks',
+    'thank',
+    'ok',
+    'okay',
+    'sure',
+    'let',
+    'll',
+    've',
+    're',
   };
 }
 

@@ -26,7 +26,8 @@ class ModelPricing {
   final double outputUsdPerMTok;
 
   double costUsd({required int inputTokens, int outputTokens = 0}) =>
-      inputTokens * inputUsdPerMTok / 1e6 + outputTokens * outputUsdPerMTok / 1e6;
+      inputTokens * inputUsdPerMTok / 1e6 +
+      outputTokens * outputUsdPerMTok / 1e6;
 
   Map<String, Object?> toJson() => <String, Object?>{
         'provider_id': providerId,
@@ -51,22 +52,86 @@ class ProviderPricingCatalog {
   List<ModelPricing> get entries => _entries;
 
   static const List<ModelPricing> builtIn = <ModelPricing>[
-    ModelPricing(providerId: 'openai', modelId: 'gpt-4o-mini', inputUsdPerMTok: 0.15, outputUsdPerMTok: 0.60),
-    ModelPricing(providerId: 'openai', modelId: 'gpt-4o', inputUsdPerMTok: 2.50, outputUsdPerMTok: 10.00),
-    ModelPricing(providerId: 'openai', modelId: 'gpt-4.1-nano', inputUsdPerMTok: 0.10, outputUsdPerMTok: 0.40),
-    ModelPricing(providerId: 'openai', modelId: 'gpt-4.1-mini', inputUsdPerMTok: 0.40, outputUsdPerMTok: 1.60),
-    ModelPricing(providerId: 'openai', modelId: 'gpt-4.1', inputUsdPerMTok: 2.00, outputUsdPerMTok: 8.00),
-    ModelPricing(providerId: 'gemini', modelId: 'gemini-1.5-flash', inputUsdPerMTok: 0.075, outputUsdPerMTok: 0.30),
-    ModelPricing(providerId: 'gemini', modelId: 'gemini-2.0-flash-lite', inputUsdPerMTok: 0.075, outputUsdPerMTok: 0.30),
-    ModelPricing(providerId: 'gemini', modelId: 'gemini-2.0-flash', inputUsdPerMTok: 0.10, outputUsdPerMTok: 0.40),
-    ModelPricing(providerId: 'gemini', modelId: 'gemini-2.5-flash-lite', inputUsdPerMTok: 0.10, outputUsdPerMTok: 0.40),
-    ModelPricing(providerId: 'gemini', modelId: 'gemini-2.5-flash', inputUsdPerMTok: 0.30, outputUsdPerMTok: 2.50),
-    ModelPricing(providerId: 'anthropic', modelId: 'claude-3-5-haiku', inputUsdPerMTok: 0.80, outputUsdPerMTok: 4.00),
-    ModelPricing(providerId: 'anthropic', modelId: 'claude-haiku-4-5', inputUsdPerMTok: 1.00, outputUsdPerMTok: 5.00),
-    ModelPricing(providerId: 'anthropic', modelId: 'claude-sonnet-4-5', inputUsdPerMTok: 3.00, outputUsdPerMTok: 15.00),
-    ModelPricing(providerId: 'groq', modelId: 'llama-3.1-8b-instant', inputUsdPerMTok: 0.05, outputUsdPerMTok: 0.08),
-    ModelPricing(providerId: 'groq', modelId: 'llama-3.3-70b-versatile', inputUsdPerMTok: 0.59, outputUsdPerMTok: 0.79),
-    ModelPricing(providerId: 'local', modelId: '*', inputUsdPerMTok: 0, outputUsdPerMTok: 0),
+    ModelPricing(
+        providerId: 'openai',
+        modelId: 'gpt-4o-mini',
+        inputUsdPerMTok: 0.15,
+        outputUsdPerMTok: 0.60),
+    ModelPricing(
+        providerId: 'openai',
+        modelId: 'gpt-4o',
+        inputUsdPerMTok: 2.50,
+        outputUsdPerMTok: 10.00),
+    ModelPricing(
+        providerId: 'openai',
+        modelId: 'gpt-4.1-nano',
+        inputUsdPerMTok: 0.10,
+        outputUsdPerMTok: 0.40),
+    ModelPricing(
+        providerId: 'openai',
+        modelId: 'gpt-4.1-mini',
+        inputUsdPerMTok: 0.40,
+        outputUsdPerMTok: 1.60),
+    ModelPricing(
+        providerId: 'openai',
+        modelId: 'gpt-4.1',
+        inputUsdPerMTok: 2.00,
+        outputUsdPerMTok: 8.00),
+    ModelPricing(
+        providerId: 'gemini',
+        modelId: 'gemini-1.5-flash',
+        inputUsdPerMTok: 0.075,
+        outputUsdPerMTok: 0.30),
+    ModelPricing(
+        providerId: 'gemini',
+        modelId: 'gemini-2.0-flash-lite',
+        inputUsdPerMTok: 0.075,
+        outputUsdPerMTok: 0.30),
+    ModelPricing(
+        providerId: 'gemini',
+        modelId: 'gemini-2.0-flash',
+        inputUsdPerMTok: 0.10,
+        outputUsdPerMTok: 0.40),
+    ModelPricing(
+        providerId: 'gemini',
+        modelId: 'gemini-2.5-flash-lite',
+        inputUsdPerMTok: 0.10,
+        outputUsdPerMTok: 0.40),
+    ModelPricing(
+        providerId: 'gemini',
+        modelId: 'gemini-2.5-flash',
+        inputUsdPerMTok: 0.30,
+        outputUsdPerMTok: 2.50),
+    ModelPricing(
+        providerId: 'anthropic',
+        modelId: 'claude-3-5-haiku',
+        inputUsdPerMTok: 0.80,
+        outputUsdPerMTok: 4.00),
+    ModelPricing(
+        providerId: 'anthropic',
+        modelId: 'claude-haiku-4-5',
+        inputUsdPerMTok: 1.00,
+        outputUsdPerMTok: 5.00),
+    ModelPricing(
+        providerId: 'anthropic',
+        modelId: 'claude-sonnet-4-5',
+        inputUsdPerMTok: 3.00,
+        outputUsdPerMTok: 15.00),
+    ModelPricing(
+        providerId: 'groq',
+        modelId: 'llama-3.1-8b-instant',
+        inputUsdPerMTok: 0.05,
+        outputUsdPerMTok: 0.08),
+    ModelPricing(
+        providerId: 'groq',
+        modelId: 'llama-3.3-70b-versatile',
+        inputUsdPerMTok: 0.59,
+        outputUsdPerMTok: 0.79),
+    ModelPricing(
+        providerId: 'local',
+        modelId: '*',
+        inputUsdPerMTok: 0,
+        outputUsdPerMTok: 0),
   ];
 
   /// A new catalog where [overrides] replace entries with the same
@@ -82,7 +147,8 @@ class ProviderPricingCatalog {
   /// Exact id, else the longest matching prefix, else the provider's `*`
   /// entry, else null.
   ModelPricing? lookup(String providerId, String? modelId) {
-    final candidates = _entries.where((e) => e.providerId == providerId).toList();
+    final candidates =
+        _entries.where((e) => e.providerId == providerId).toList();
     if (candidates.isEmpty) return null;
     if (modelId != null) {
       for (final e in candidates) {

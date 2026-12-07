@@ -11,7 +11,8 @@ import 'context_strategy.dart';
 /// Priority: mandatory → newest message → head anchors (at most
 /// [maxHeadShare] of what is left) → further tail turns, newest first.
 class HeadTailStrategy extends ContextStrategy {
-  const HeadTailStrategy({this.maxHeadShare = 0.5, this.minFragmentTokens = 24});
+  const HeadTailStrategy(
+      {this.maxHeadShare = 0.5, this.minFragmentTokens = 24});
 
   /// Largest share of the budget left after the newest message that the
   /// head anchors may take, so they cannot starve the recent turns.
@@ -29,14 +30,16 @@ class HeadTailStrategy extends ContextStrategy {
     TokenEstimator estimator,
     int effectiveBudget,
   ) {
-    final b = PromptBuilder(request, estimator, effectiveBudget)..addMandatory();
+    final b = PromptBuilder(request, estimator, effectiveBudget)
+      ..addMandatory();
     final optional = b.optionalIndices;
     if (optional.isEmpty) return b.build();
 
     final newest = optional.last;
     if (!b.addFitting(newest, keepEnd: true)) return b.build();
 
-    final head = optional.take(request.headTurnCount).where((i) => i != newest).toList();
+    final head =
+        optional.take(request.headTurnCount).where((i) => i != newest).toList();
     var headBudget = (b.remaining * maxHeadShare).floor();
     for (final i in head) {
       final before = b.remaining;

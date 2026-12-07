@@ -59,7 +59,8 @@ class PromptBuilder {
   final int budget;
   final ProviderFraming _framing;
 
-  final SplayTreeMap<double, ChatMessage> _kept = SplayTreeMap<double, ChatMessage>();
+  final SplayTreeMap<double, ChatMessage> _kept =
+      SplayTreeMap<double, ChatMessage>();
   final Set<int> keptIndices = <int>{};
   final Set<int> compressedIndices = <int>{};
   int _messageTokens = 0;
@@ -90,10 +91,13 @@ class PromptBuilder {
 
   /// Adds original message [index], truncating it to the remaining budget
   /// (or to [maxTokens] if smaller) when it does not fit whole.
-  bool addFitting(int index, {bool keepEnd = false, int? maxTokens, int minTokens = 1}) {
+  bool addFitting(int index,
+      {bool keepEnd = false, int? maxTokens, int minTokens = 1}) {
     final message = original[index];
-    final limit = maxTokens == null || maxTokens > remaining ? remaining : maxTokens;
-    if (messageCost(message) <= limit) return tryAdd(index.toDouble(), message, index: index);
+    final limit =
+        maxTokens == null || maxTokens > remaining ? remaining : maxTokens;
+    if (messageCost(message) <= limit)
+      return tryAdd(index.toDouble(), message, index: index);
     if (limit < minTokens) return false;
     final text = TextTruncator.fit(
       message.content,
@@ -104,7 +108,10 @@ class PromptBuilder {
     if (text == null) return false;
     final truncated = message.copyWith(
       content: text,
-      metadata: <String, Object?>{...message.metadata, 'token_guard_truncated': true},
+      metadata: <String, Object?>{
+        ...message.metadata,
+        'token_guard_truncated': true
+      },
     );
     if (!tryAdd(index.toDouble(), truncated, index: index)) return false;
     compressedIndices.add(index);

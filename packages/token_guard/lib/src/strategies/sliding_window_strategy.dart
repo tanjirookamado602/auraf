@@ -20,7 +20,8 @@ class SlidingWindowStrategy extends ContextStrategy {
     TokenEstimator estimator,
     int effectiveBudget,
   ) {
-    final b = PromptBuilder(request, estimator, effectiveBudget)..addMandatory();
+    final b = PromptBuilder(request, estimator, effectiveBudget)
+      ..addMandatory();
     final optional = b.optionalIndices;
     var keptAny = false;
     for (final i in optional.reversed) {

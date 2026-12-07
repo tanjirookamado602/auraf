@@ -43,7 +43,8 @@ void main() {
       const sys = ChatMessage.system('sys');
       const usr = ChatMessage.user('usr', pinned: true);
       const ast = ChatMessage.assistant('ast');
-      const tl = ChatMessage(role: MessageRole.tool, content: 'tl', metadata: {'id': 1});
+      const tl = ChatMessage(
+          role: MessageRole.tool, content: 'tl', metadata: {'id': 1});
 
       expect(sys.role, MessageRole.system);
       expect(sys.isMandatory, isTrue);
@@ -64,17 +65,22 @@ void main() {
       expect(modified.content, 'updated');
       expect(modified.pinned, isTrue);
       expect(modified.role, MessageRole.assistant);
-      expect(MessageRole.values.map((r) => r.wireName), containsAll(['system', 'user', 'assistant', 'tool']));
+      expect(MessageRole.values.map((r) => r.wireName),
+          containsAll(['system', 'user', 'assistant', 'tool']));
     });
 
     test('GuardStrategy.fromWireName handles valid and invalid names', () {
-      expect(GuardStrategy.fromWireName('sliding_window'), GuardStrategy.slidingWindow);
+      expect(GuardStrategy.fromWireName('sliding_window'),
+          GuardStrategy.slidingWindow);
       expect(GuardStrategy.fromWireName('head_tail'), GuardStrategy.headTail);
-      expect(GuardStrategy.fromWireName('extractive_summary'), GuardStrategy.extractiveSummary);
+      expect(GuardStrategy.fromWireName('extractive_summary'),
+          GuardStrategy.extractiveSummary);
       expect(() => GuardStrategy.fromWireName('unknown'), throwsArgumentError);
     });
 
-    test('TokenBudgetRequest.validate rejects invalid budgets and copyWith works', () {
+    test(
+        'TokenBudgetRequest.validate rejects invalid budgets and copyWith works',
+        () {
       final base = TokenBudgetRequest(
         messages: _sampleHistory(pairs: 2),
         targetTokenBudget: 512,
@@ -93,7 +99,8 @@ void main() {
       expect(copied.headTurnCount, 1);
 
       expect(
-        () => const TokenBudgetRequest(messages: [], targetTokenBudget: 0).validate(),
+        () => const TokenBudgetRequest(messages: [], targetTokenBudget: 0)
+            .validate(),
         throwsArgumentError,
       );
       expect(
@@ -124,23 +131,36 @@ void main() {
   });
 
   group('Estimators & calibration', () {
-    test('HeuristicTokenEstimator handles empty, ASCII, CJK, and provider framings', () {
+    test(
+        'HeuristicTokenEstimator handles empty, ASCII, CJK, and provider framings',
+        () {
       final est = HeuristicTokenEstimator();
       expect(est.countTextTokens(''), 0);
       expect(est.countTextTokens('   '), 1);
       expect(est.countTextTokens('hello world!'), greaterThan(0));
       expect(est.countTextTokens('你好世界测试'), greaterThanOrEqualTo(4));
 
-      for (final p in ['openai', 'gemini', 'anthropic', 'groq', 'openrouter', 'local', 'other']) {
+      for (final p in [
+        'openai',
+        'gemini',
+        'anthropic',
+        'groq',
+        'openrouter',
+        'local',
+        'other'
+      ]) {
         final f = est.framingFor(p);
         expect(f.perMessageTokens, greaterThanOrEqualTo(0));
-        final count = est.countConversationTokens(_sampleHistory(pairs: 1), providerId: p);
+        final count = est.countConversationTokens(_sampleHistory(pairs: 1),
+            providerId: p);
         expect(count, greaterThan(0));
       }
       expect(est.countConversationTokens(const []), 0);
     });
 
-    test('TokenCalibration and CalibratedTokenEstimator fit scales and compute errors', () {
+    test(
+        'TokenCalibration and CalibratedTokenEstimator fit scales and compute errors',
+        () {
       const obs = <TokenObservation>[
         TokenObservation(estimated: 100, actual: 105),
         TokenObservation(estimated: 200, actual: 220),
@@ -161,7 +181,8 @@ void main() {
       expect(TokenCalibration.maxAbsErrorPct(obs), closeTo(9.09, 0.1));
 
       expect(() => TokenCalibration.fitScale(const []), throwsArgumentError);
-      expect(() => TokenCalibration.fitScaleLeastSquares(const []), throwsArgumentError);
+      expect(() => TokenCalibration.fitScaleLeastSquares(const []),
+          throwsArgumentError);
 
       final cal = CalibratedTokenEstimator(
         HeuristicTokenEstimator(),
@@ -170,18 +191,26 @@ void main() {
       expect(cal.scales['openai'], 1.1);
       expect(cal.framingFor('openai').perMessageTokens, 3);
       final raw = cal.base.countTextTokens('adaptive runtime architecture');
-      final scaled = cal.countTextTokens('adaptive runtime architecture', providerId: 'openai');
+      final scaled = cal.countTextTokens('adaptive runtime architecture',
+          providerId: 'openai');
       expect(scaled, greaterThanOrEqualTo(raw));
 
       final fitted = cal.calibrate('anthropic', obs);
       expect(fitted, closeTo(1.05, 1e-6));
-      expect(() => CalibratedTokenEstimator(HeuristicTokenEstimator(), scales: const {'bad': 0}), throwsArgumentError);
-      expect(() => CalibratedTokenEstimator(HeuristicTokenEstimator(), scales: const {'bad': double.nan}), throwsArgumentError);
+      expect(
+          () => CalibratedTokenEstimator(HeuristicTokenEstimator(),
+              scales: const {'bad': 0}),
+          throwsArgumentError);
+      expect(
+          () => CalibratedTokenEstimator(HeuristicTokenEstimator(),
+              scales: const {'bad': double.nan}),
+          throwsArgumentError);
     });
   });
 
   group('ProviderPricingCatalog', () {
-    test('lookup handles exact, dated prefix, wildcard, unknown, and overrides', () {
+    test('lookup handles exact, dated prefix, wildcard, unknown, and overrides',
+        () {
       final catalog = ProviderPricingCatalog();
       expect(catalog.entries, isNotEmpty);
 
@@ -190,7 +219,8 @@ void main() {
       expect(exact?.toJson()['model_id'], 'gpt-4o-mini');
 
       final roundTrip = ModelPricing.fromJson(exact!.toJson());
-      expect(roundTrip.costUsd(inputTokens: 1000000, outputTokens: 500000), closeTo(0.45, 1e-9));
+      expect(roundTrip.costUsd(inputTokens: 1000000, outputTokens: 500000),
+          closeTo(0.45, 1e-9));
 
       final dated = catalog.lookup('openai', 'gpt-4o-mini-2024-07-18');
       expect(dated?.modelId, 'gpt-4o-mini');
@@ -199,13 +229,27 @@ void main() {
       expect(local?.inputUsdPerMTok, 0);
 
       expect(catalog.lookup('unknown_provider', 'x'), isNull);
-      expect(catalog.estimateCostUsd(providerId: 'openai', modelId: 'gpt-4o-mini', inputTokens: 1000), isNotNull);
-      expect(catalog.estimateCostUsd(providerId: 'unknown', modelId: 'x', inputTokens: 1000), isNull);
+      expect(
+          catalog.estimateCostUsd(
+              providerId: 'openai', modelId: 'gpt-4o-mini', inputTokens: 1000),
+          isNotNull);
+      expect(
+          catalog.estimateCostUsd(
+              providerId: 'unknown', modelId: 'x', inputTokens: 1000),
+          isNull);
 
       final overridden = catalog.withOverrides(const [
-        ModelPricing(providerId: 'tokenharbor', modelId: 'mimo-v2.6-flash:free', inputUsdPerMTok: 0, outputUsdPerMTok: 0),
+        ModelPricing(
+            providerId: 'tokenharbor',
+            modelId: 'mimo-v2.6-flash:free',
+            inputUsdPerMTok: 0,
+            outputUsdPerMTok: 0),
       ]);
-      expect(overridden.lookup('tokenharbor', 'mimo-v2.6-flash:free')?.inputUsdPerMTok, 0);
+      expect(
+          overridden
+              .lookup('tokenharbor', 'mimo-v2.6-flash:free')
+              ?.inputUsdPerMTok,
+          0);
     });
   });
 
@@ -230,7 +274,9 @@ void main() {
       expect(result.toString(), contains('head_tail'));
     });
 
-    test('enforces budget 100% across sliding_window, head_tail, and extractive_summary', () {
+    test(
+        'enforces budget 100% across sliding_window, head_tail, and extractive_summary',
+        () {
       final guard = TokenGuard();
       final history = _sampleHistory(pairs: 15);
       for (final strategy in GuardStrategy.values) {
@@ -256,11 +302,13 @@ void main() {
       }
     });
 
-    test('truncates oversized single turn cleanly at word/sentence boundaries', () {
+    test('truncates oversized single turn cleanly at word/sentence boundaries',
+        () {
       final guard = TokenGuard();
       final huge = List<String>.generate(
         80,
-        (i) => 'Sentence number $i explains Lyapunov queue stability on Android devices.',
+        (i) =>
+            'Sentence number $i explains Lyapunov queue stability on Android devices.',
       ).join(' ');
       final res = guard.enforceBudget(
         TokenBudgetRequest(
@@ -274,7 +322,8 @@ void main() {
       expect(res.compressedTokens, greaterThan(0));
     });
 
-    test('hard safety clamp enforces budget even if custom strategy overflows', () {
+    test('hard safety clamp enforces budget even if custom strategy overflows',
+        () {
       final mockStrategy = MockContextStrategy();
       final oversized = _sampleHistory(pairs: 8);
       when(() => mockStrategy.apply(any(), any(), any())).thenReturn(
@@ -295,14 +344,22 @@ void main() {
       verify(() => mockStrategy.apply(any(), any(), 150)).called(1);
     });
 
-    test('uses mocktail TokenEstimator for estimateTokens and estimateCostUsd', () {
+    test('uses mocktail TokenEstimator for estimateTokens and estimateCostUsd',
+        () {
       final mockEst = MockTokenEstimator();
-      when(() => mockEst.countConversationTokens(any(), providerId: any(named: 'providerId')))
-          .thenReturn(250);
+      when(() => mockEst.countConversationTokens(any(),
+          providerId: any(named: 'providerId'))).thenReturn(250);
       final guard = TokenGuard(estimator: mockEst);
-      expect(guard.estimateTokens(const [ChatMessage.user('hi')], providerId: 'groq'), 250);
       expect(
-        guard.estimateCostUsd(providerId: 'openai', modelId: 'gpt-4o-mini', inputTokens: 1000, outputTokens: 500),
+          guard.estimateTokens(const [ChatMessage.user('hi')],
+              providerId: 'groq'),
+          250);
+      expect(
+        guard.estimateCostUsd(
+            providerId: 'openai',
+            modelId: 'gpt-4o-mini',
+            inputTokens: 1000,
+            outputTokens: 500),
         greaterThan(0),
       );
       expect(

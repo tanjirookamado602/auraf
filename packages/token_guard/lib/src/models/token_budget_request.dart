@@ -38,10 +38,12 @@ class TokenBudgetRequest {
   /// Throws [ArgumentError] if the request cannot be satisfied.
   void validate() {
     if (targetTokenBudget <= 0) {
-      throw ArgumentError.value(targetTokenBudget, 'targetTokenBudget', 'must be > 0');
+      throw ArgumentError.value(
+          targetTokenBudget, 'targetTokenBudget', 'must be > 0');
     }
     if (reserveOutputTokens < 0) {
-      throw ArgumentError.value(reserveOutputTokens, 'reserveOutputTokens', 'must be >= 0');
+      throw ArgumentError.value(
+          reserveOutputTokens, 'reserveOutputTokens', 'must be >= 0');
     }
     if (effectiveBudget <= 0) {
       throw ArgumentError(

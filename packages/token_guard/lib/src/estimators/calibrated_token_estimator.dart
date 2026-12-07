@@ -32,10 +32,13 @@ abstract final class TokenCalibration {
         if (o.estimated > 0 && o.actual > 0) o.actual / o.estimated,
     ]..sort();
     if (ratios.isEmpty) {
-      throw ArgumentError('need at least one observation with estimated > 0 and actual > 0');
+      throw ArgumentError(
+          'need at least one observation with estimated > 0 and actual > 0');
     }
     final mid = ratios.length ~/ 2;
-    return ratios.length.isOdd ? ratios[mid] : (ratios[mid - 1] + ratios[mid]) / 2;
+    return ratios.length.isOdd
+        ? ratios[mid]
+        : (ratios[mid - 1] + ratios[mid]) / 2;
   }
 
   /// Least-squares scale through the origin: argmin_k Σ (k·e − a)².
@@ -87,7 +90,8 @@ class CalibratedTokenEstimator extends TokenEstimator {
 
   static void _checkScale(String providerId, double scale) {
     if (!scale.isFinite || scale <= 0) {
-      throw ArgumentError.value(scale, providerId, 'scale must be a positive number');
+      throw ArgumentError.value(
+          scale, providerId, 'scale must be a positive number');
     }
   }
 

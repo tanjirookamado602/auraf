@@ -87,7 +87,8 @@ List<_EvalConversation> _buildConversations() {
     _EvalConversation(
       id: 'conv_auraf_m3',
       messages: buildTurns(
-        sys: 'You are AURAF Assistant. Answer concisely using exact numbers from the conversation.',
+        sys:
+            'You are AURAF Assistant. Answer concisely using exact numbers from the conversation.',
         anchorUser:
             'Anchor benchmark facts on TECNO CH7n: qwen2_5_1_5b_q4_llamacpp achieved 9.008 tok/s '
             'with 2290.50 MB peak RAM, while llama3_2_1b_q8_llamacpp achieved 1910.38 ms TTFT and '
@@ -105,7 +106,8 @@ List<_EvalConversation> _buildConversations() {
     _EvalConversation(
       id: 'conv_lyapunov_ctrl',
       messages: buildTurns(
-        sys: 'You are AURAF Assistant. Answer concisely using exact numbers from the conversation.',
+        sys:
+            'You are AURAF Assistant. Answer concisely using exact numbers from the conversation.',
         anchorUser:
             'Anchor Lyapunov parameters: penalty weight V = 2.5, thermal ceiling = 42.0 C, '
             'energy virtual queue Q_e, quality virtual queue Q_q, and minimum voltage = 3600 mV.',
@@ -122,7 +124,8 @@ List<_EvalConversation> _buildConversations() {
     _EvalConversation(
       id: 'conv_token_guard_spec',
       messages: buildTurns(
-        sys: 'You are AURAF Assistant. Answer concisely using exact numbers from the conversation.',
+        sys:
+            'You are AURAF Assistant. Answer concisely using exact numbers from the conversation.',
         anchorUser:
             'Anchor M4 acceptance gates: token estimation error <= 5%, budget compliance = 100%, '
             'token and cost savings >= 40%, quality drop <= 0.05, and test coverage >= 80%.',
@@ -154,7 +157,10 @@ Future<_LlmCallResult> _callOpenAiCompatible(
         jsonEncode(<String, Object?>{
           'model': target.modelId,
           'messages': messages
-              .map((m) => <String, String>{'role': m.role.wireName, 'content': m.content})
+              .map((m) => <String, String>{
+                    'role': m.role.wireName,
+                    'content': m.content
+                  })
               .toList(),
           'max_tokens': maxTokens,
           'temperature': 0.0,
@@ -174,11 +180,13 @@ Future<_LlmCallResult> _callOpenAiCompatible(
     }
     final json = jsonDecode(body) as Map<String, dynamic>;
     final choices = json['choices'] as List<dynamic>;
-    final msg = (choices.first as Map<String, dynamic>)['message'] as Map<String, dynamic>;
+    final msg = (choices.first as Map<String, dynamic>)['message']
+        as Map<String, dynamic>;
     final text = (msg['content'] as String?) ?? '';
     final usage = json['usage'] as Map<String, dynamic>?;
     final promptTokens = (usage?['prompt_tokens'] as num?)?.toInt() ?? 0;
-    final completionTokens = (usage?['completion_tokens'] as num?)?.toInt() ?? 0;
+    final completionTokens =
+        (usage?['completion_tokens'] as num?)?.toInt() ?? 0;
     return _LlmCallResult(
       text: text,
       promptTokens: promptTokens,
@@ -186,7 +194,8 @@ Future<_LlmCallResult> _callOpenAiCompatible(
       latencyMs: sw.elapsedMicroseconds / 1000.0,
     );
   }
-  throw StateError('Exhausted retries for ${target.providerId}/${target.modelId}');
+  throw StateError(
+      'Exhausted retries for ${target.providerId}/${target.modelId}');
 }
 
 double _scoreFacts(String response, List<String> expectedFacts) {
@@ -272,8 +281,10 @@ Future<void> main(List<String> args) async {
       stdout.writeln('Calibrating ${target.providerId}/${target.modelId}...');
       final obs = <TokenObservation>[];
       for (final conv in conversations) {
-        final est = baseEst.countConversationTokens(conv.messages, providerId: target.providerId);
-        final res = await _callOpenAiCompatible(client, target, conv.messages, maxTokens: 256);
+        final est = baseEst.countConversationTokens(conv.messages,
+            providerId: target.providerId);
+        final res = await _callOpenAiCompatible(client, target, conv.messages,
+            maxTokens: 256);
         if (res.promptTokens > 0) {
           obs.add(TokenObservation(estimated: est, actual: res.promptTokens));
         }
@@ -295,8 +306,11 @@ Future<void> main(List<String> args) async {
       final guard = TokenGuard(estimator: calEst, pricing: pricing);
       for (final conv in conversations) {
         // Baseline: without_token_guard
-        final baseEstTokens = guard.estimateTokens(conv.messages, providerId: target.providerId);
-        final baseCall = await _callOpenAiCompatible(client, target, conv.messages, maxTokens: 512);
+        final baseEstTokens =
+            guard.estimateTokens(conv.messages, providerId: target.providerId);
+        final baseCall = await _callOpenAiCompatible(
+            client, target, conv.messages,
+            maxTokens: 512);
         final baseCost = guard.estimateCostUsd(
           providerId: target.pricingProvider,
           modelId: target.pricingModel,
@@ -304,7 +318,9 @@ Future<void> main(List<String> args) async {
         );
         final baseErr = baseCall.promptTokens == 0
             ? 0.0
-            : (baseEstTokens - baseCall.promptTokens) / baseCall.promptTokens * 100.0;
+            : (baseEstTokens - baseCall.promptTokens) /
+                baseCall.promptTokens *
+                100.0;
         final baseQuality = _scoreFacts(baseCall.text, conv.expectedFacts);
 
         rows.add(
@@ -344,7 +360,9 @@ Future<void> main(List<String> args) async {
           );
           final err = call.promptTokens == 0
               ? 0.0
-              : (guarded.estimatedInputTokens - call.promptTokens) / call.promptTokens * 100.0;
+              : (guarded.estimatedInputTokens - call.promptTokens) /
+                  call.promptTokens *
+                  100.0;
           final quality = _scoreFacts(call.text, conv.expectedFacts);
 
           rows.add(

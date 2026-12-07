@@ -30,7 +30,8 @@ class HeuristicTokenEstimator extends TokenEstimator {
   int countTextTokens(String text, {String providerId = 'openai'}) {
     if (text.isEmpty) return 0;
     final raw = baseTokens(text);
-    return math.max(1, (raw * framingFor(providerId).contentMultiplier).round());
+    return math.max(
+        1, (raw * framingFor(providerId).contentMultiplier).round());
   }
 
   /// cl100k-style estimate before the provider multiplier.
@@ -87,7 +88,10 @@ class HeuristicTokenEstimator extends TokenEstimator {
           i = j - 1;
           continue;
         }
-        if (!(j - i == 1 && c == 0x20 && j < n && _isSymbol(text.codeUnitAt(j)))) {
+        if (!(j - i == 1 &&
+            c == 0x20 &&
+            j < n &&
+            _isSymbol(text.codeUnitAt(j)))) {
           total += 1; // whitespace / newline run
           i = j;
           continue;
@@ -130,7 +134,9 @@ class HeuristicTokenEstimator extends TokenEstimator {
     if (a == 0x73 || a == 0x74 || a == 0x6D || a == 0x64) return 2; // s t m d
     if (i + 2 >= text.length) return 0;
     final b = text.codeUnitAt(i + 2) | 0x20;
-    if ((a == 0x72 && b == 0x65) || (a == 0x76 && b == 0x65) || (a == 0x6C && b == 0x6C)) {
+    if ((a == 0x72 && b == 0x65) ||
+        (a == 0x76 && b == 0x65) ||
+        (a == 0x6C && b == 0x6C)) {
       return 3; // re ve ll
     }
     return 0;
@@ -191,7 +197,8 @@ class HeuristicTokenEstimator extends TokenEstimator {
     if (c < 0) return false;
     if (c < 0x80) return (c | 0x20) >= 0x61 && (c | 0x20) <= 0x7A;
     if (c < 0xC0 || c == 0xD7 || c == 0xF7) return false;
-    if (c >= 0x2000 && c <= 0x2BFF) return false; // punctuation, arrows, maths, shapes
+    if (c >= 0x2000 && c <= 0x2BFF)
+      return false; // punctuation, arrows, maths, shapes
     if (c >= 0x3000 && c <= 0x303F) return false; // CJK punctuation
     if (c >= 0xFE30 && c <= 0xFE4F) return false;
     if (c >= 0xFF00 && c <= 0xFF0F) return false;

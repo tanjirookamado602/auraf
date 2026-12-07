@@ -45,7 +45,8 @@ class TokenGuard {
   final Map<GuardStrategy, ContextStrategy> _strategies;
 
   /// Estimated prompt tokens of [messages] for [providerId].
-  int estimateTokens(List<ChatMessage> messages, {String providerId = 'openai'}) =>
+  int estimateTokens(List<ChatMessage> messages,
+          {String providerId = 'openai'}) =>
       estimator.countConversationTokens(messages, providerId: providerId);
 
   /// Estimated USD cost, or 0 when the model is not in the pricing catalog
@@ -76,19 +77,23 @@ class TokenGuard {
 
     StrategyOutcome outcome;
     if (original <= budget) {
-      outcome = StrategyOutcome(messages: List<ChatMessage>.unmodifiable(request.messages));
+      outcome = StrategyOutcome(
+          messages: List<ChatMessage>.unmodifiable(request.messages));
     } else {
       final strategy = _strategies[request.strategy];
       if (strategy == null) {
-        throw StateError('no ContextStrategy registered for ${request.strategy.wireName}');
+        throw StateError(
+            'no ContextStrategy registered for ${request.strategy.wireName}');
       }
-      outcome = _enforceHard(request, strategy.apply(request, estimator, budget));
+      outcome =
+          _enforceHard(request, strategy.apply(request, estimator, budget));
     }
 
     final input = estimateTokens(outcome.messages, providerId: provider);
     var droppedTokens = 0;
     for (final i in outcome.droppedIndices) {
-      droppedTokens += estimator.countMessageTokens(request.messages[i], providerId: provider);
+      droppedTokens += estimator.countMessageTokens(request.messages[i],
+          providerId: provider);
     }
     // Priming tokens disappear too if nothing is left to send.
     final saved = original - input;
@@ -103,7 +108,8 @@ class TokenGuard {
       estimatedInputTokens: input,
       droppedTokens: droppedTokens,
       compressedTokens: saved - droppedTokens,
-      droppedMessageCount: outcome.droppedIndices.length + outcome.summarisedIndices.length,
+      droppedMessageCount:
+          outcome.droppedIndices.length + outcome.summarisedIndices.length,
       originalInputCostUsd: originalCost,
       estimatedInputCostUsd: inputCost,
       estimatedSavingsUsd: originalCost - inputCost,
@@ -116,7 +122,8 @@ class TokenGuard {
 
   /// Safety net for estimators that are not additive: removes the oldest
   /// optional message (then any message) until the prompt fits.
-  StrategyOutcome _enforceHard(TokenBudgetRequest request, StrategyOutcome outcome) {
+  StrategyOutcome _enforceHard(
+      TokenBudgetRequest request, StrategyOutcome outcome) {
     final budget = request.effectiveBudget;
     var messages = List<ChatMessage>.of(outcome.messages);
     var mandatoryTruncated = outcome.mandatoryTruncated;
@@ -127,8 +134,8 @@ class TokenGuard {
       // turn; then mandatory messages, oldest first.
       final last = messages.length - 1;
       var at = messages.indexWhere((m) => !m.isMandatory);
-      final olderOptional =
-          messages.indexWhere((m) => !m.isMandatory && !identical(m, messages[last]));
+      final olderOptional = messages
+          .indexWhere((m) => !m.isMandatory && !identical(m, messages[last]));
       if (olderOptional >= 0 && olderOptional < last) at = olderOptional;
       if (at < 0) {
         at = 0;

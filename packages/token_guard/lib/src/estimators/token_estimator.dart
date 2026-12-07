@@ -49,17 +49,24 @@ class ProviderFraming {
   ///
   /// Refit all of them from live `usage` figures with [TokenCalibration]
   /// (M4 A/B run, validation split) before quoting accuracy.
-  static const Map<String, ProviderFraming> defaults = <String, ProviderFraming>{
-    'openai': ProviderFraming(perMessageTokens: 3, primingTokens: 3, contentMultiplier: 0.95),
-    'openrouter': ProviderFraming(perMessageTokens: 3, primingTokens: 3, contentMultiplier: 0.95),
-    'groq': ProviderFraming(perMessageTokens: 5, primingTokens: 5, contentMultiplier: 0.95),
-    'local': ProviderFraming(perMessageTokens: 5, primingTokens: 5, contentMultiplier: 0.95),
-    'gemini': ProviderFraming(perMessageTokens: 4, primingTokens: 0, contentMultiplier: 0.95),
-    'anthropic': ProviderFraming(perMessageTokens: 4, primingTokens: 3, contentMultiplier: 1.10),
+  static const Map<String, ProviderFraming> defaults =
+      <String, ProviderFraming>{
+    'openai': ProviderFraming(
+        perMessageTokens: 3, primingTokens: 3, contentMultiplier: 0.95),
+    'openrouter': ProviderFraming(
+        perMessageTokens: 3, primingTokens: 3, contentMultiplier: 0.95),
+    'groq': ProviderFraming(
+        perMessageTokens: 5, primingTokens: 5, contentMultiplier: 0.95),
+    'local': ProviderFraming(
+        perMessageTokens: 5, primingTokens: 5, contentMultiplier: 0.95),
+    'gemini': ProviderFraming(
+        perMessageTokens: 4, primingTokens: 0, contentMultiplier: 0.95),
+    'anthropic': ProviderFraming(
+        perMessageTokens: 4, primingTokens: 3, contentMultiplier: 1.10),
   };
 
-  static const ProviderFraming fallback =
-      ProviderFraming(perMessageTokens: 4, primingTokens: 3, contentMultiplier: 0.95);
+  static const ProviderFraming fallback = ProviderFraming(
+      perMessageTokens: 4, primingTokens: 3, contentMultiplier: 0.95);
 }
 
 /// Counts prompt tokens. Implementations must be additive:
