@@ -53,12 +53,15 @@ class _LiveSensorsTabState extends State<LiveSensorsTab> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: <Widget>[
-            Text(
-              'M2 Live Device StateCollector',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+            Expanded(
+              child: Text(
+                'M2 Live Device StateCollector',
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+              ),
             ),
+            const SizedBox(width: 8),
             FilledButton.icon(
               onPressed: _loading ? null : _refresh,
               icon: const Icon(Icons.refresh),
