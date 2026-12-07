@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:auraf/auraf_telemetry.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -28,19 +30,28 @@ class _FakeCollector extends DeviceStateCollector {
 void main() {
   testWidgets('AurafMidtermDemoApp renders all 4 tabs and switches strategies',
       (tester) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
     await tester.pumpWidget(AurafMidtermDemoApp(collector: _FakeCollector()));
     await tester.pumpAndSettle();
 
     expect(find.text('Interactive token_guard Playground'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('100% Budget OK'), 150);
     expect(find.text('100% Budget OK'), findsOneWidget);
     expect(find.text('PRESERVED'), findsOneWidget);
 
+    await tester.scrollUntilVisible(find.text('Sliding Window (Naive)'), -150);
     await tester.tap(find.text('Sliding Window (Naive)'));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('LOST'), 150);
     expect(find.text('LOST'), findsOneWidget);
 
+    await tester.scrollUntilVisible(find.text('Extractive Summary'), -150);
     await tester.tap(find.text('Extractive Summary'));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('100% Budget OK'), 150);
     expect(find.text('100% Budget OK'), findsOneWidget);
 
     await tester.tap(find.text('Versus & M4'));

@@ -115,6 +115,7 @@ class _TokenGuardPlaygroundTabState extends State<TokenGuardPlaygroundTab> {
             const SizedBox(height: 12),
             DropdownButtonFormField<DemoProviderPreset>(
               initialValue: _preset,
+              isExpanded: true,
               decoration: const InputDecoration(
                 labelText: 'Provider & Model Pricing',
                 border: OutlineInputBorder(),
@@ -124,7 +125,10 @@ class _TokenGuardPlaygroundTabState extends State<TokenGuardPlaygroundTab> {
                   .map(
                     (p) => DropdownMenuItem<DemoProviderPreset>(
                       value: p,
-                      child: Text(p.label),
+                      child: Text(
+                        p.label,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                   )
                   .toList(),
@@ -136,7 +140,7 @@ class _TokenGuardPlaygroundTabState extends State<TokenGuardPlaygroundTab> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: <Widget>[
-                const Text('Token Budget'),
+                const Expanded(child: Text('Token Budget')),
                 Text(
                   '${_budget.round()} tokens',
                   style: const TextStyle(fontWeight: FontWeight.bold),
@@ -196,53 +200,63 @@ class _TokenGuardPlaygroundTabState extends State<TokenGuardPlaygroundTab> {
     final elapsedLabel =
         elapsedUs < 1000 ? '< 1 ms ($elapsedUs us)' : '${(elapsedUs / 1000).toStringAsFixed(2)} ms';
 
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: <Widget>[
-        _metricTile(
-          context,
-          'Prompt Tokens',
-          '$outputTokens / $originalTokens',
-          withinBudget ? '100% Budget OK' : 'Over Budget!',
-          withinBudget ? Colors.teal : Colors.red,
-        ),
-        _metricTile(
-          context,
-          'Tokens Saved',
-          '${savedPct.toStringAsFixed(1)}%',
-          'Saved \$${savedUsd.toStringAsFixed(6)}/req',
-          Colors.indigo,
-        ),
-        _metricTile(
-          context,
-          'Early Constraints',
-          retainedEarlyConstraint ? 'PRESERVED' : 'LOST',
-          retainedEarlyConstraint
-              ? 'Device & TTFT facts kept'
-              : 'Dropped by window',
-          retainedEarlyConstraint ? Colors.green : Colors.orange,
-        ),
-        _metricTile(
-          context,
-          'Local Latency',
-          elapsedLabel,
-          'Offline, \$0 extra API cost',
-          Colors.blueGrey,
-        ),
-      ],
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final tileWidth = (constraints.maxWidth - 8) / 2;
+        return Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: <Widget>[
+            _metricTile(
+              context,
+              tileWidth,
+              'Prompt Tokens',
+              '$outputTokens / $originalTokens',
+              withinBudget ? '100% Budget OK' : 'Over Budget!',
+              withinBudget ? Colors.teal : Colors.red,
+            ),
+            _metricTile(
+              context,
+              tileWidth,
+              'Tokens Saved',
+              '${savedPct.toStringAsFixed(1)}%',
+              'Saved \$${savedUsd.toStringAsFixed(6)}/req',
+              Colors.indigo,
+            ),
+            _metricTile(
+              context,
+              tileWidth,
+              'Early Constraints',
+              retainedEarlyConstraint ? 'PRESERVED' : 'LOST',
+              retainedEarlyConstraint
+                  ? 'Device & TTFT facts kept'
+                  : 'Dropped by window',
+              retainedEarlyConstraint ? Colors.green : Colors.orange,
+            ),
+            _metricTile(
+              context,
+              tileWidth,
+              'Local Latency',
+              elapsedLabel,
+              'Offline, \$0 extra API cost',
+              Colors.blueGrey,
+            ),
+          ],
+        );
+      },
     );
   }
 
   Widget _metricTile(
     BuildContext context,
+    double width,
     String title,
     String value,
     String subtitle,
     Color accent,
   ) {
     return SizedBox(
-      width: 175,
+      width: width,
       child: Card(
         child: Padding(
           padding: const EdgeInsets.all(12),
