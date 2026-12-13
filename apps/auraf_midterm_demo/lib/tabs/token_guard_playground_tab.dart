@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:token_guard/token_guard.dart';
 
 import '../data/demo_data.dart';
+import '../data/live_cloud_client.dart';
 
 enum PlaygroundMode { noGuard, slidingWindow, headTail, extractiveSummary }
 
@@ -20,6 +21,36 @@ class _TokenGuardPlaygroundTabState extends State<TokenGuardPlaygroundTab> {
   DemoProviderPreset _preset = demoProviderPresets.first;
   PlaygroundMode _mode = PlaygroundMode.headTail;
   double _budget = 260;
+
+  String _liveProvider = 'gemini';
+  bool _liveRunning = false;
+  LiveCloudAbResult? _liveResult;
+  String? _liveError;
+
+  Future<void> _runLiveCloudAbTest(List<ChatMessage> trimmedMessages) async {
+    setState(() {
+      _liveRunning = true;
+      _liveError = null;
+    });
+    try {
+      final result = await LiveCloudClient.runAbTest(
+        providerId: _liveProvider,
+        fullMessages: _messages,
+        trimmedMessages: trimmedMessages,
+      );
+      if (!mounted) return;
+      setState(() {
+        _liveResult = result;
+        _liveRunning = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _liveError = e.toString();
+        _liveRunning = false;
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -88,8 +119,109 @@ class _TokenGuardPlaygroundTabState extends State<TokenGuardPlaygroundTab> {
           retainedEarlyConstraint: retainedEarlyConstraint,
         ),
         const SizedBox(height: 12),
+        _buildLiveCloudCard(context, outputMessages),
+        const SizedBox(height: 12),
         _buildMessagesCard(context, outputMessages),
       ],
+    );
+  }
+
+  Widget _buildLiveCloudCard(
+    BuildContext context,
+    List<ChatMessage> trimmedMessages,
+  ) {
+    final result = _liveResult;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Text(
+              'Live Cloud A/B Test (Real API)',
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'Sends Full History vs. token_guard-trimmed history to a real Cloud API.',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: <Widget>[
+                DropdownButton<String>(
+                  value: _liveProvider,
+                  items: const [
+                    DropdownMenuItem(value: 'gemini', child: Text('Gemini')),
+                    DropdownMenuItem(value: 'groq', child: Text('Groq')),
+                    DropdownMenuItem(
+                        value: 'openrouter', child: Text('OpenRouter')),
+                    DropdownMenuItem(
+                        value: 'tokenharbor', child: Text('TokenHarbor')),
+                  ],
+                  onChanged: _liveRunning
+                      ? null
+                      : (v) {
+                          if (v != null) setState(() => _liveProvider = v);
+                        },
+                ),
+                FilledButton.icon(
+                  onPressed: _liveRunning
+                      ? null
+                      : () => _runLiveCloudAbTest(trimmedMessages),
+                  icon: _liveRunning
+                      ? const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.cloud_upload_outlined),
+                  label: Text(
+                    _liveRunning ? 'Calling API...' : 'Run Live A/B Test',
+                  ),
+                ),
+              ],
+            ),
+            if (_liveError != null) ...[
+              const SizedBox(height: 10),
+              Text(
+                _liveError!,
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+            ],
+            if (result != null) ...[
+              const SizedBox(height: 12),
+              Text(
+                'Model: ${result.baseline.model}  |  '
+                'Saved: ${result.tokensSaved} prompt tokens '
+                '(${result.savingsPercent.toStringAsFixed(1)}%)',
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'Without token_guard: ${result.baseline.promptTokens} prompt tok, '
+                '${result.baseline.latencyMs} ms',
+              ),
+              Text(
+                'With token_guard: ${result.guarded.promptTokens} prompt tok, '
+                '${result.guarded.latencyMs} ms',
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'Guarded Reply: ${result.guarded.replyText}',
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ],
+          ],
+        ),
+      ),
     );
   }
 
